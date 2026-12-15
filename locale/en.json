@@ -1,0 +1,5 @@
+{
+  "name": "Timesheet",
+  "description": "One-screen work timesheet: live timer + manual entries, Projects/Tasks/Duration views, Day/Week/Month filter, CSV+XLSX export, browser reminders.",
+  "tabTitle": "Timesheet"
+}
