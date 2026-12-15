@@ -303,8 +303,8 @@
             var hm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
             if (settings.workDays.indexOf(now.getDay()) < 0) return;
             if (hm < settings.workStart || hm > settings.workEnd) return;
-            if (mode === 'idle' && !settings.autoNotifyDaily) return;
-            if (mode === 'running' && !settings.notifyOnOpen) return;
+            if (mode === 'idle' && !settings.remindersEnabled) return;
+            if (mode === 'running' && !settings.statusTickEnabled) return;
             if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
             var last = null;
             try { last = JSON.parse(localStorage.getItem(NOTIF_KEY) || 'null'); } catch (e) { last = null; }
@@ -334,8 +334,8 @@
               var st = cache.state;
               if (!st) return;
               var mode = st.openSession ? 'running' : 'idle';
-              if (mode === 'idle' && !st.settings.autoNotifyDaily) return;
-              if (mode === 'running' && !st.settings.notifyOnOpen) return;
+              if (mode === 'idle' && !st.settings.remindersEnabled) return;
+              if (mode === 'running' && !st.settings.statusTickEnabled) return;
               if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
               apiCall('/sessions?period=day&ref=' + encodeURIComponent(todayRefLocal()))
                 .then(function (data) {
@@ -881,11 +881,11 @@
                 }))),
               h('div', { className: 'ts-checkrow' },
                 h('label', null,
-                  h('input', { type: 'checkbox', checked: !!settingsForm.notifyOnOpen,
-                    onChange: function (e) { settingsField('notifyOnOpen', e.target.checked); } }), 'Remind while timer open'),
+                  h('input', { type: 'checkbox', checked: !!settingsForm.statusTickEnabled,
+                    onChange: function (e) { settingsField('statusTickEnabled', e.target.checked); } }), 'Status tick while timer open'),
                 h('label', null,
-                  h('input', { type: 'checkbox', checked: !!settingsForm.autoNotifyDaily,
-                    onChange: function (e) { settingsField('autoNotifyDaily', e.target.checked); } }), 'Daily at work start (auto)')),
+                  h('input', { type: 'checkbox', checked: !!settingsForm.remindersEnabled,
+                    onChange: function (e) { settingsField('remindersEnabled', e.target.checked); } }), 'Idle reminder (nothing logged today)')),
               h('div', { className: 'ts-perm' },
                 'Notifications: ' + notificationPermission(),
                 notificationPermission() === 'default'
