@@ -123,6 +123,28 @@
         '.ts-toast{position:sticky;top:8px;align-self:center;z-index:40;max-width:92%;padding:8px 14px;border-radius:9px;',
         'font-size:12.5px;font-weight:600;background:#d64545;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}',
         '.ts-dot-color{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline}',
+        '.ts-toast.ok{background:#30a46c}',
+        '.ts-panel{position:relative}',
+        '.ts-iconbtn{appearance:none;border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px}',
+        '.ts-iconbtn:hover{background:var(--dsw-alias-surface-hover,#22222c)}',
+        '.ts-qadd{border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:10px;overflow:hidden}',
+        '.ts-qadd-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;',
+        'font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--dsw-alias-surface-secondary,#1c1c24)}',
+        '.ts-form{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:flex-end}',
+        '.ts-field{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;opacity:.9}',
+        '.ts-field input,.ts-field select,.ts-field textarea{font:inherit;padding:5px 7px;border-radius:7px;',
+        'border:1px solid var(--dsw-alias-border-primary,#33333f);background:var(--dsw-alias-surface-primary,#15151b);color:inherit;max-width:100%}',
+        '.ts-err{color:#ff6b6e;font-size:11px;font-weight:600;width:100%}',
+        '.ts-scrim{position:absolute;inset:0;z-index:50;background:rgba(8,8,12,.55);display:flex;justify-content:flex-end}',
+        '.ts-scrim.center{justify-content:center}',
+        '.ts-drawer{width:min(92%,340px);height:100%;overflow-y:auto;background:var(--dsw-specific-sidebar-fill,#18181f);border-left:1px solid var(--dsw-alias-border-primary,#33333f);padding:12px;display:flex;flex-direction:column;gap:10px}',
+        '.ts-drawer-head{display:flex;align-items:center;justify-content:space-between}',
+        '.ts-modal-card{width:min(88%,310px);margin-top:14vh;background:var(--dsw-alias-surface-primary,#1b1b23);border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto}',
+        '.ts-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;appearance:none}',
+        '.ts-swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--ts-accent)}',
+        '.ts-checkrow{display:flex;gap:4px;flex-wrap:wrap}',
+        '.ts-checkrow label{display:flex;align-items:center;gap:4px;font-size:11.5px;border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:7px;padding:4px 7px;cursor:pointer}',
+        '.ts-perm{font-size:11.5px;opacity:.8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
       ].join('\n');
 
       function apiCall(path, opts) {
@@ -169,6 +191,21 @@
         return m ? m[1] : '';
       }
 
+      var HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+      function startDownload(path) {
+        var a = document.createElement('a');
+        a.href = API + path;
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); }, 0);
+      }
+
+      var SWATCHES = ['#6128FF', '#3E63DD', '#30A46C', '#F5A524', '#E5484D', '#D6409F', '#9D57EC', '#64748B'];
+
+      var WEEKDAY_LABELS = [['Mon', 1], ['Tue', 2], ['Wed', 3], ['Thu', 4], ['Fri', 5], ['Sat', 6], ['Sun', 0]];
+
       exports.inject = ['slots', 'locale', 'sidebarRightTabs'];
 
       exports.apply = function (ctx) {
@@ -192,11 +229,29 @@
           var _busy = useState(false); var busy = _busy[0], setBusy = _busy[1];
           var _second = useState(0); var second = _second[0], setSecond = _second[1];
           var toastTimer = useRef(null);
+          var _settings = useState(false); var settingsOpen = _settings[0], setSettingsOpen = _settings[1];
+          var _drawerTab = useState('settings'); var drawerTab = _drawerTab[0], setDrawerTab = _drawerTab[1];
+          var _qaOpen = useState(false); var qaOpen = _qaOpen[0], setQaOpen = _qaOpen[1];
+          var _qa = useState({ projectId: '', taskId: '', date: '', start: '', end: '', description: '' }); var qa = _qa[0], setQa = _qa[1];
+          var _qaErr = useState(''); var qaErr = _qaErr[0], setQaErr = _qaErr[1];
+          var _newTaskOpen = useState(false); var newTaskOpen = _newTaskOpen[0], setNewTaskOpen = _newTaskOpen[1];
+          var _nt = useState({ title: '', description: '' }); var nt = _nt[0], setNt = _nt[1];
+          var _confirm = useState(null); var confirmStart = _confirm[0], setConfirmStart = _confirm[1];
+          var _confirmNote = useState(''); var confirmNote = _confirmNote[0], setConfirmNote = _confirmNote[1];
+          var _editing = useState(null); var editing = _editing[0], setEditing = _editing[1];
+          var _np = useState(null); var npForm = _np[0], setNpForm = _np[1];
+          var _editProject = useState(null); var editProject = _editProject[0], setEditProject = _editProject[1];
+          var _ntm = useState(null); var ntmForm = _ntm[0], setNtmForm = _ntm[1];
+          var _editTask = useState(null); var editTask = _editTask[0], setEditTask = _editTask[1];
+          var _settingsForm = useState(null); var settingsForm = _settingsForm[0], setSettingsForm = _settingsForm[1];
+          var _csvMenu = useState(false); var csvMenu = _csvMenu[0], setCsvMenu = _csvMenu[1];
+          var _toastOk = useState(false); var toastOk = _toastOk[0], setToastOk = _toastOk[1];
 
           var state = cache.state;
           var sessionsData = cache.sessions;
 
-          function showToast(message) {
+          function showToast(message, ok) {
+            setToastOk(!!ok);
             setToast(message);
             if (toastTimer.current) clearTimeout(toastTimer.current);
             toastTimer.current = setTimeout(function () { setToast(null); }, 4000);
@@ -333,56 +388,190 @@
                   h('path', { d: 'M12 9v4l2.5 2.5' }),
                   h('path', { d: 'M9 2h6' })),
                 h('span', null, t('title'))),
-              h('button', { className: 'ts-gear', title: 'Settings', type: 'button',
-                onClick: function () { showToast('Settings panel arrives with the settings task'); } },
-                h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none',
-                  stroke: 'currentColor', strokeWidth: 2 },
-                  h('circle', { cx: 12, cy: 12, r: 3.2 }),
-                  h('path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1' }))));
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+                h('div', { className: 'ts-pop' },
+                  h('button', { className: 'ts-iconbtn', type: 'button', title: 'Export CSV (pick project)',
+                    onClick: function () { setCsvMenu(!csvMenu); } }, 'CSV'),
+                  csvMenu ? h('div', { className: 'ts-popover', style: { width: 190 } },
+                    h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } }, 'Export ' + (range ? range.label : '') + ' as CSV'),
+                    projects.map(function (p) {
+                      return h('button', { key: p.id, type: 'button', className: 'ts-iconbtn', style: { display: 'block', width: '100%', textAlign: 'left' },
+                        onClick: function () {
+                          setCsvMenu(false);
+                          startDownload('/export.csv?projectId=' + encodeURIComponent(p.id) + '&period=' + period + '&ref=' + encodeURIComponent(ref));
+                        } },
+                        h('span', null, h('span', { className: 'ts-dot-color', style: { background: p.color } }), p.name));
+                    })) : null),
+                h('button', { className: 'ts-iconbtn', type: 'button', title: 'Export XLSX (all projects + Summary)',
+                  onClick: function () { startDownload('/export.xlsx?period=' + period + '&ref=' + encodeURIComponent(ref)); } }, 'XLSX'),
+                h('button', { className: 'ts-gear', title: 'Settings & managers', type: 'button',
+                  onClick: function () {
+                    setSettingsForm(state ? JSON.parse(JSON.stringify(state.settings)) : null);
+                    setSettingsOpen(true);
+                  } },
+                  h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none',
+                    stroke: 'currentColor', strokeWidth: 2 },
+                    h('circle', { cx: 12, cy: 12, r: 3.2 }),
+                    h('path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1' })))))
+          }
+
+          function requestStart() {
+            if (!projectId || !taskId) { showToast('Pick a project and a task first'); return; }
+            if (openSession) {
+              setConfirmNote('');
+              setConfirmStart({ projectId: projectId, taskId: taskId });
+            } else {
+              startTimer();
+            }
+          }
+          function confirmStopAndStart() {
+            if (!openSession) return;
+            setBusy(true);
+            apiCall('/sessions/stop', { method: 'POST', body: { id: openSession.id, note: confirmNote } })
+              .then(function () {
+                return apiCall('/sessions/start', { method: 'POST', body: confirmStart });
+              })
+              .catch(function (err) { showToast(err.message || 'stop+start failed'); })
+              .then(function () {
+                setBusy(false); setConfirmStart(null); setConfirmNote(''); setStopOpen(false); setNote('');
+                load.current();
+              });
+          }
+          function createTaskFromStrip() {
+            var title = (nt.title || '').trim();
+            if (!title || !projectId) { showToast('Task title is required'); return; }
+            setBusy(true);
+            apiCall('/tasks', { method: 'POST', body: { projectId: projectId, title: title, description: (nt.description || '').trim() } })
+              .then(function (res) {
+                setTaskId(res.task.id);
+                setNt({ title: '', description: '' });
+                setNewTaskOpen(false);
+                showToast('Task created', true);
+              })
+              .catch(function (err) { showToast(err.message || 'task create failed'); })
+              .then(function () { setBusy(false); load.current(); });
           }
 
           function renderTimerStrip() {
+            var runningRow = null;
             if (openSession) {
               var sp = projects.find(function (p) { return p.id === openSession.projectId; });
               var st = tasks.find(function (x) { return x.id === openSession.taskId; });
               var elapsedMs = (Date.now() + cache.skewMs) - Date.parse(openSession.start);
-              return h('div', { className: 'ts-strip running' },
-                h('div', { className: 'ts-running-ctx' },
-                  h('span', { className: 'ts-dot' }),
-                  h('span', { className: 'ts-ctx-label' }, sp ? sp.name : '—'),
-                  st ? h('span', { className: 'ts-ctx-task' }, st.title) : null,
-                  h('span', { className: 'ts-ctx-task' }, hhmmOf(openSession.start) + ' →'),
-                  h('span', { style: { flex: '1 1 auto' } }),
-                  h('span', { className: 'ts-elapsed' }, fmtElapsed(elapsedMs)),
-                  h('div', { className: 'ts-pop' },
-                    h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
-                      onClick: function () { setStopOpen(!stopOpen); } }, 'Stop'),
-                    stopOpen ? h('div', { className: 'ts-popover' },
-                      h('div', { style: { fontSize: '12px', fontWeight: 700, marginBottom: 6 } }, 'Note (optional)'),
-                      h('textarea', { value: note, placeholder: 'What did you do on this?',
-                        onChange: function (e) { setNote(e.target.value); } }),
-                      h('div', { className: 'ts-pop-actions' },
-                        h('button', { className: 'ts-btn ghost', type: 'button',
-                          onClick: function () { setStopOpen(false); setNote(''); } }, 'Cancel'),
-                        h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
-                          onClick: stopTimer }, 'Stop timer'))) : null)));
-              }
-              return h('div', { className: 'ts-strip' },
-                h('select', { className: 'ts-select', value: projectId || '',
-                  onChange: function (e) { setProjectId(e.target.value); } },
-                  h('option', { value: '' }, projects.length ? 'Project…' : 'No projects yet'),
-                  projects.map(function (p) {
-                    return h('option', { key: p.id, value: p.id }, p.name);
-                  })),
-                h('select', { className: 'ts-select', value: taskId || '',
-                  onChange: function (e) { setTaskId(e.target.value); } },
-                  h('option', { value: '' }, 'Task…'),
-                  tasks.filter(function (x) { return x.projectId === projectId; }).map(function (x) {
-                    return h('option', { key: x.id, value: x.id }, x.title);
-                  })),
+              runningRow = h('div', { className: 'ts-running-ctx' },
+                h('span', { className: 'ts-dot' }),
+                h('span', { className: 'ts-ctx-label' }, sp ? sp.name : '—'),
+                st ? h('span', { className: 'ts-ctx-task' }, st.title) : null,
+                h('span', { className: 'ts-ctx-task' }, hhmmOf(openSession.start) + ' →'),
+                h('span', { style: { flex: '1 1 auto' } }),
+                h('span', { className: 'ts-elapsed' }, fmtElapsed(elapsedMs)),
+                h('div', { className: 'ts-pop' },
+                  h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
+                    onClick: function () { setStopOpen(!stopOpen); } }, 'Stop'),
+                  stopOpen ? h('div', { className: 'ts-popover' },
+                    h('div', { style: { fontSize: '12px', fontWeight: 700, marginBottom: 6 } }, 'Note (optional)'),
+                    h('textarea', { value: note, placeholder: 'What did you do on this?',
+                      onChange: function (e) { setNote(e.target.value); } }),
+                    h('div', { className: 'ts-pop-actions' },
+                      h('button', { className: 'ts-btn ghost', type: 'button',
+                        onClick: function () { setStopOpen(false); setNote(''); } }, 'Cancel'),
+                      h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
+                        onClick: stopTimer }, 'Stop timer'))) : null));
+            }
+            var pickerRow = h('div', { className: 'ts-running-ctx' },
+              h('select', { className: 'ts-select', value: projectId || '',
+                onChange: function (e) { setProjectId(e.target.value); } },
+                h('option', { value: '' }, projects.length ? 'Project…' : 'No projects yet'),
+                projects.map(function (p) {
+                  return h('option', { key: p.id, value: p.id }, p.name);
+                })),
+              h('select', { className: 'ts-select', value: taskId || '',
+                onChange: function (e) { setTaskId(e.target.value); } },
+                h('option', { value: '' }, 'Task…'),
+                tasks.filter(function (x) { return x.projectId === projectId; }).map(function (x) {
+                  return h('option', { key: x.id, value: x.id }, x.title);
+                })),
+              projectId ? h('button', { className: 'ts-iconbtn', type: 'button', title: 'New task in this project',
+                onClick: function () { setNewTaskOpen(!newTaskOpen); } }, '＋') : null,
+              h('div', { className: 'ts-pop' },
                 h('button', { className: 'ts-btn', type: 'button', disabled: busy || !projectId || !taskId,
-                  onClick: startTimer },
-                  h('span', null, '▶ Start')));
+                  onClick: requestStart }, '▶ Start'),
+                newTaskOpen ? h('div', { className: 'ts-popover', style: { width: 230 } },
+                  h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } }, 'New task'),
+                  h('input', { style: { width: '100%', marginBottom: 6, padding: '5px 7px', borderRadius: 7,
+                    border: '1px solid var(--dsw-alias-border-primary,#33333f)', background: '#15151b', color: 'inherit', font: 'inherit' },
+                    placeholder: 'Title', value: nt.title,
+                    onChange: function (e) { setNt({ title: e.target.value, description: nt.description }); } }),
+                  h('textarea', { style: { width: '100%', minHeight: 48, padding: '5px 7px', borderRadius: 7,
+                    border: '1px solid var(--dsw-alias-border-primary,#33333f)', background: '#15151b', color: 'inherit', font: 'inherit' },
+                    placeholder: 'Description (optional)', value: nt.description,
+                    onChange: function (e) { setNt({ title: nt.title, description: e.target.value }); } }),
+                  h('div', { className: 'ts-pop-actions' },
+                    h('button', { className: 'ts-btn ghost', type: 'button',
+                      onClick: function () { setNewTaskOpen(false); setNt({ title: '', description: '' }); } }, 'Cancel'),
+                    h('button', { className: 'ts-btn', type: 'button', disabled: busy,
+                      onClick: createTaskFromStrip }, 'Create'))) : null));
+            return h('div', { className: openSession ? 'ts-strip running' : 'ts-strip' }, runningRow, pickerRow);
+          }
+
+          function qaSet(key, value) {
+            var next = Object.assign({}, qa);
+            next[key] = value;
+            if (key === 'projectId') next.taskId = '';
+            setQa(next);
+          }
+          function submitQuickAdd() {
+            var body = {
+              projectId: qa.projectId, taskId: qa.taskId, date: qa.date,
+              start: qa.start, end: qa.end, description: (qa.description || '').trim(),
+            };
+            if (!body.projectId || !body.taskId) { setQaErr('Pick a project and a task'); return; }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date)) { setQaErr('Date is required'); return; }
+            if (!HM_RE.test(body.start) || !HM_RE.test(body.end)) { setQaErr('Start/end must be HH:MM (24h)'); return; }
+            if (body.end <= body.start) { setQaErr('End must be after start — same-day rule: split across midnight into two rows'); return; }
+            setQaErr('');
+            setBusy(true);
+            apiCall('/sessions', { method: 'POST', body: body })
+              .then(function (res) {
+                showToast('Logged ' + fmtHM(res.session.durationMin), true);
+                setQa({ projectId: qa.projectId, taskId: '', date: qa.date, start: '', end: '', description: '' });
+                setQaOpen(false);
+              })
+              .catch(function (err) { setQaErr(err.message || 'add failed'); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function renderQuickAdd() {
+            var scopedTasks = tasks.filter(function (x) { return x.projectId === qa.projectId; });
+            return h('div', { className: 'ts-qadd' },
+              h('div', { className: 'ts-qadd-head', onClick: function () {
+                    var open = !qaOpen;
+                    setQaOpen(open);
+                    if (open && !qa.date) qaSet('date', todayRefLocal());
+                    setQaErr('');
+                  } },
+                h('span', null, '＋ Add session (manual)'),
+                h('span', null, qaOpen ? '▾' : '▸')),
+              qaOpen ? h('div', { className: 'ts-form' },
+                h('label', { className: 'ts-field' }, 'Project',
+                  h('select', { value: qa.projectId, onChange: function (e) { qaSet('projectId', e.target.value); } },
+                    h('option', { value: '' }, 'Project…'),
+                    projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                h('label', { className: 'ts-field' }, 'Task',
+                  h('select', { value: qa.taskId, onChange: function (e) { qaSet('taskId', e.target.value); } },
+                    h('option', { value: '' }, 'Task…'),
+                    scopedTasks.map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))),
+                h('label', { className: 'ts-field' }, 'Date',
+                  h('input', { type: 'date', value: qa.date, onChange: function (e) { qaSet('date', e.target.value); } })),
+                h('label', { className: 'ts-field' }, 'Start',
+                  h('input', { type: 'time', value: qa.start, onChange: function (e) { qaSet('start', e.target.value); } })),
+                h('label', { className: 'ts-field' }, 'End',
+                  h('input', { type: 'time', value: qa.end, onChange: function (e) { qaSet('end', e.target.value); } })),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Description',
+                  h('input', { type: 'text', value: qa.description, placeholder: 'What was done (optional)',
+                    onChange: function (e) { qaSet('description', e.target.value); } })),
+                qaErr ? h('div', { className: 'ts-err' }, qaErr) : null,
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy,
+                  onClick: submitQuickAdd }, 'Add')) : null);
           }
 
           function renderViewBar() {
@@ -483,11 +672,91 @@
                       })))));
           }
 
+          function startEdit(s) {
+            setEditing({
+              id: s.id, projectId: s.projectId, taskId: s.taskId, date: s.date,
+              start: hhmmOf(s.start), end: hhmmOf(s.end), note: s.note || '', error: '',
+            });
+          }
+          function submitEdit() {
+            if (!editing) return;
+            if (!HM_RE.test(editing.start) || !HM_RE.test(editing.end)) { setEditing(Object.assign({}, editing, { error: 'Start/end must be HH:MM (24h)' })); return; }
+            if (editing.end <= editing.start) { setEditing(Object.assign({}, editing, { error: 'End must be after start (same-day rule)' })); return; }
+            setBusy(true);
+            apiCall('/sessions/' + encodeURIComponent(editing.id), {
+              method: 'PATCH',
+              body: { projectId: editing.projectId, taskId: editing.taskId, date: editing.date, start: editing.start, end: editing.end, note: editing.note },
+            })
+              .then(function () { showToast('Session updated', true); setEditing(null); })
+              .catch(function (err) { setEditing(Object.assign({}, editing, { error: err.message || 'update failed' })); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function deleteSessionRow(s) {
+            var label = 'Delete this session (' + s.date + ' ' + hhmmOf(s.start) + '–' + hhmmOf(s.end) + ', ' + fmtHM(s.durationMin) + ')?';
+            if (!window.confirm(label)) return;
+            setBusy(true);
+            apiCall('/sessions/' + encodeURIComponent(s.id), { method: 'DELETE' })
+              .then(function () { showToast('Session deleted', true); })
+              .catch(function (err) { showToast(err.message || 'delete failed'); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+
           function renderDurationView() {
             var taskMap = {};
             tasks.forEach(function (x) { taskMap[x.id] = x; });
             var projMap = {};
             projects.forEach(function (p) { projMap[p.id] = p; });
+            var rows = closed.map(function (s, i) {
+              var t2 = taskMap[s.taskId];
+              var p2 = projMap[s.projectId];
+              var out = [h('tr', { key: s.id || i },
+                h('td', { style: { whiteSpace: 'nowrap' } }, s.date),
+                h('td', { style: { whiteSpace: 'nowrap' } },
+                  h('span', { className: 'ts-dot-color', style: { background: p2 ? p2.color : '#888' } }),
+                  p2 ? p2.name : '—'),
+                h('td', null,
+                  h('div', { style: { fontWeight: 600 } }, t2 ? t2.title : '(deleted task)'),
+                  t2 && t2.description ? h('div', { className: 'ts-muted' }, t2.description) : null,
+                  s.note ? h('div', { className: 'ts-muted', style: { fontStyle: 'italic' } }, '¶ ' + s.note) : null),
+                h('td', { style: { whiteSpace: 'nowrap' } }, hhmmOf(s.start)),
+                h('td', { style: { whiteSpace: 'nowrap' } }, hhmmOf(s.end)),
+                h('td', { className: 'ts-num' }, s.durationMin),
+                h('td', { style: { whiteSpace: 'nowrap', textAlign: 'right' } },
+                  h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
+                    onClick: function () { setEditing(editing && editing.id === s.id ? null : s.id ? (function () {
+                      return { id: s.id, projectId: s.projectId, taskId: s.taskId, date: s.date, start: hhmmOf(s.start), end: hhmmOf(s.end), note: s.note || '', error: '' };
+                    })() : null); } }, '✎'),
+                  h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
+                    onClick: function () { deleteSessionRow(s); } }, '🗑')))];
+              if (editing && editing.id === s.id) {
+                out = [out, h('tr', { key: s.id + '/edit' },
+                  h('td', { colSpan: 7, style: { padding: 0 } },
+                    h('div', { className: 'ts-form' },
+                      h('label', { className: 'ts-field' }, 'Project',
+                        h('select', { value: editing.projectId, onChange: function (e) {
+                          var next = Object.assign({}, editing, { projectId: e.target.value, taskId: '' });
+                          var scoped = tasks.filter(function (x) { return x.projectId === e.target.value; });
+                          if (scoped.length > 0) next.taskId = scoped[0].id;
+                          setEditing(next);
+                        } },
+                          projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                      h('label', { className: 'ts-field' }, 'Task',
+                        h('select', { value: editing.taskId, onChange: function (e) { setEditing(Object.assign({}, editing, { taskId: e.target.value })); } },
+                          tasks.filter(function (x) { return x.projectId === editing.projectId; }).map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))),
+                      h('label', { className: 'ts-field' }, 'Date',
+                        h('input', { type: 'date', value: editing.date, onChange: function (e) { setEditing(Object.assign({}, editing, { date: e.target.value })); } })),
+                      h('label', { className: 'ts-field' }, 'Start',
+                        h('input', { type: 'time', value: editing.start, onChange: function (e) { setEditing(Object.assign({}, editing, { start: e.target.value })); } })),
+                      h('label', { className: 'ts-field' }, 'End',
+                        h('input', { type: 'time', value: editing.end, onChange: function (e) { setEditing(Object.assign({}, editing, { end: e.target.value })); } })),
+                      h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Note',
+                        h('input', { type: 'text', value: editing.note, onChange: function (e) { setEditing(Object.assign({}, editing, { note: e.target.value })); } })),
+                      editing.error ? h('div', { className: 'ts-err' }, editing.error) : null,
+                      h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setEditing(null); } }, 'Cancel'),
+                      h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: submitEdit }, 'Save'))))];
+              }
+              return out;
+            });
             return h('div', { className: 'ts-area' },
               totalsBar(),
               closed.length === 0
@@ -495,36 +764,287 @@
                 : h('table', { className: 'ts-table' },
                     h('thead', null, h('tr', null,
                       h('th', null, 'Date'), h('th', null, 'Project'), h('th', null, 'Task'),
-                      h('th', null, 'Start'), h('th', null, 'End'), h('th', { className: 'ts-num' }, 'Min'))),
-                    h('tbody', null, closed.map(function (s, i) {
-                      var t2 = taskMap[s.taskId];
-                      var p2 = projMap[s.projectId];
-                      return h('tr', { key: s.id || i },
-                        h('td', { style: { whiteSpace: 'nowrap' } }, s.date),
-                        h('td', { style: { whiteSpace: 'nowrap' } },
-                          h('span', { className: 'ts-dot-color', style: { background: p2 ? p2.color : '#888' } }),
-                          p2 ? p2.name : '—'),
-                        h('td', null,
-                          h('div', { style: { fontWeight: 600 } }, t2 ? t2.title : '(deleted task)'),
-                          t2 && t2.description ? h('div', { className: 'ts-muted' }, t2.description) : null),
-                        h('td', null, hhmmOf(s.start)),
-                        h('td', null, hhmmOf(s.end)),
-                        h('td', { className: 'ts-num' }, s.durationMin));
+                      h('th', null, 'Start'), h('th', null, 'End'), h('th', { className: 'ts-num' }, 'Min'),
+                      h('th', { style: { width: 60 } }, ''))),
+                    h('tbody', null, rows)));
+          }
+
+          // ================= settings + managers drawer (Task 8) =================
+          function saveSettings() {
+            if (!settingsForm) return;
+            setBusy(true);
+            apiCall('/settings', { method: 'PUT', body: settingsForm })
+              .then(function () { showToast('Settings saved', true); })
+              .catch(function (err) { showToast((err.message || 'save failed') + ' ' + JSON.stringify(err.errors || [])); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function settingsField(key, value) {
+            var next = Object.assign({}, settingsForm);
+            next[key] = value;
+            setSettingsForm(next);
+          }
+          function toggleWorkday(day) {
+            var wds = settingsForm.workDays.slice();
+            var i = wds.indexOf(day);
+            if (i >= 0) wds.splice(i, 1); else wds.push(day);
+            wds.sort(function (a, b) { return a - b; });
+            settingsField('workDays', wds);
+          }
+          function notificationPermission() {
+            return typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+          }
+          function requestNotificationPermission() {
+            if (typeof Notification === 'undefined') return;
+            Notification.requestPermission().then(function () { setTick(function (n) { return n + 1; }); });
+          }
+          function sendTestNotification() {
+            if (typeof Notification === 'undefined') { showToast('Notifications unsupported here'); return; }
+            if (Notification.permission !== 'granted') { showToast('Permission not granted — click Grant first'); return; }
+            new Notification('dsh-timesheet', { body: 'Test notification — scheduler arrives with Task 9.' });
+            showToast('Test notification sent', true);
+          }
+          function renderSettingsTab() {
+            if (!settingsForm) return h('div', { className: 'ts-loading' }, 'Loading…');
+            return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                h('label', { className: 'ts-field' }, 'Work window start',
+                  h('input', { type: 'time', value: settingsForm.workStart, onChange: function (e) { settingsField('workStart', e.target.value); } })),
+                h('label', { className: 'ts-field' }, 'end',
+                  h('input', { type: 'time', value: settingsForm.workEnd, onChange: function (e) { settingsField('workEnd', e.target.value); } })),
+                h('label', { className: 'ts-field' }, 'Day minutes',
+                  h('input', { type: 'number', min: 60, max: 1440, value: settingsForm.dayMinutes,
+                    onChange: function (e) { settingsField('dayMinutes', parseInt(e.target.value, 10)); } })),
+                h('label', { className: 'ts-field' }, 'Reminder every (min)',
+                  h('input', { type: 'number', min: 5, max: 240, value: settingsForm.reminderIntervalMin,
+                    onChange: function (e) { settingsField('reminderIntervalMin', parseInt(e.target.value, 10)); } }))),
+              h('div', { className: 'ts-field' }, 'Workdays',
+                h('div', { className: 'ts-checkrow' }, WEEKDAY_LABELS.map(function (wd) {
+                  return h('label', { key: wd[1] },
+                    h('input', { type: 'checkbox', checked: settingsForm.workDays.indexOf(wd[1]) >= 0,
+                      onChange: function () { toggleWorkday(wd[1]); } }), wd[0]);
+                }))),
+              h('div', { className: 'ts-checkrow' },
+                h('label', null,
+                  h('input', { type: 'checkbox', checked: !!settingsForm.notifyOnOpen,
+                    onChange: function (e) { settingsField('notifyOnOpen', e.target.checked); } }), 'Remind while timer open'),
+                h('label', null,
+                  h('input', { type: 'checkbox', checked: !!settingsForm.autoNotifyDaily,
+                    onChange: function (e) { settingsField('autoNotifyDaily', e.target.checked); } }), 'Daily at work start (auto)')),
+              h('div', { className: 'ts-perm' },
+                'Notifications: ' + notificationPermission(),
+                notificationPermission() === 'default'
+                  ? h('button', { className: 'ts-btn ghost', type: 'button', onClick: requestNotificationPermission }, 'Grant')
+                  : null,
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: sendTestNotification }, 'Send test')),
+              h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: saveSettings }, 'Save settings')));
+          }
+          function createProject() {
+            if (!npForm) return;
+            var name = (npForm.name || '').trim();
+            if (!name) { showToast('Project name is required'); return; }
+            setBusy(true);
+            apiCall('/projects', { method: 'POST', body: { name: name, color: npForm.color, claim: (npForm.claim || '').trim(), availabilityPct: parseInt(npForm.availabilityPct, 10) } })
+              .then(function () { showToast('Project created', true); setNpForm({ name: '', color: SWATCHES[0], claim: '', availabilityPct: '100' }); })
+              .catch(function (err) { showToast((err.message || 'create failed') + ' ' + JSON.stringify(err.errors || [])); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function saveProjectEdit() {
+            if (!editProject) return;
+            var name = (editProject.name || '').trim();
+            if (!name) { showToast('Project name is required'); return; }
+            setBusy(true);
+            apiCall('/projects/' + encodeURIComponent(editProject.id), { method: 'PATCH',
+              body: { name: name, color: editProject.color, claim: (editProject.claim || '').trim(), availabilityPct: parseInt(editProject.availabilityPct, 10) } })
+              .then(function () { showToast('Project updated', true); setEditProject(null); })
+              .catch(function (err) { showToast((err.message || 'update failed') + ' ' + JSON.stringify(err.errors || [])); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function deleteProjectConfirm(p) {
+            var tasksN = tasks.filter(function (x) { return x.projectId === p.id; }).length;
+            if (!window.confirm('Delete project “' + p.name + '” with ' + tasksN + ' task(s) and all their sessions?')) return;
+            setBusy(true);
+            apiCall('/projects/' + encodeURIComponent(p.id), { method: 'DELETE' })
+              .then(function (res) { showToast('Deleted project (' + (res.sessions || 0) + ' sessions, ' + (res.minutes || 0) + ' min)', true); })
+              .catch(function (err) { showToast((err.message || 'delete failed') + (err.guidance ? ' — ' + err.guidance : '')); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function renderProjectsTab() {
+            return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+              h('div', { className: 'ts-table-wrap' },
+                h('table', { className: 'ts-table' },
+                  h('thead', null, h('tr', null,
+                    h('th', null, 'Project'), h('th', null, 'Claim'), h('th', { className: 'ts-num' }, 'Avail%'), h('th', { style: { width: 60 } }, ''))),
+                  h('tbody', null, projects.map(function (p) {
+                    return h('tr', { key: p.id },
+                      h('td', null, h('span', { className: 'ts-dot-color', style: { background: p.color } }), p.name),
+                      h('td', null, p.claim || '—'),
+                      h('td', { className: 'ts-num' }, p.availabilityPct),
+                      h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                        h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
+                          onClick: function () { setEditProject({ id: p.id, name: p.name, color: p.color, claim: p.claim, availabilityPct: String(p.availabilityPct) }); setNpForm(null); } }, '✎'),
+                        h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
+                          onClick: function () { deleteProjectConfirm(p); } }, '🗑')));
+                  })))),
+              editProject ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
+                h('div', { style: { width: '100%', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' } }, 'Edit project'),
+                h('label', { className: 'ts-field' }, 'Name',
+                  h('input', { value: editProject.name, onChange: function (e) { setEditProject(Object.assign({}, editProject, { name: e.target.value })); } })),
+                h('label', { className: 'ts-field' }, 'Claim',
+                  h('input', { value: editProject.claim || '', onChange: function (e) { setEditProject(Object.assign({}, editProject, { claim: e.target.value })); } })),
+                h('label', { className: 'ts-field' }, 'Availability %',
+                  h('input', { type: 'number', min: 1, max: 100, value: editProject.availabilityPct,
+                    onChange: function (e) { setEditProject(Object.assign({}, editProject, { availabilityPct: e.target.value })); } })),
+                h('div', { style: { width: '100%', display: 'flex', gap: 6 } }, SWATCHES.map(function (c) {
+                  return h('button', { key: c, type: 'button', className: 'ts-swatch' + (editProject.color === c ? ' on' : ''),
+                    style: { background: c }, onClick: function () { setEditProject(Object.assign({}, editProject, { color: c })); } });
+                })),
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setEditProject(null); } }, 'Cancel'),
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: saveProjectEdit }, 'Save'))
+              : null,
+              npForm ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
+                h('div', { style: { width: '100%', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' } }, 'New project'),
+                h('label', { className: 'ts-field' }, 'Name',
+                  h('input', { value: npForm.name, onChange: function (e) { setNpForm(Object.assign({}, npForm, { name: e.target.value })); } })),
+                h('label', { className: 'ts-field' }, 'Claim',
+                  h('input', { value: npForm.claim, onChange: function (e) { setNpForm(Object.assign({}, npForm, { claim: e.target.value })); } })),
+                h('label', { className: 'ts-field' }, 'Availability %',
+                  h('input', { type: 'number', min: 1, max: 100, value: npForm.availabilityPct,
+                    onChange: function (e) { setNpForm(Object.assign({}, npForm, { availabilityPct: e.target.value })); } })),
+                h('div', { style: { width: '100%', display: 'flex', gap: 6 } }, SWATCHES.map(function (c) {
+                  return h('button', { key: c, type: 'button', className: 'ts-swatch' + (npForm.color === c ? ' on' : ''),
+                    style: { background: c }, onClick: function () { setNpForm(Object.assign({}, npForm, { color: c })); } });
+                })),
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setNpForm(null); } }, 'Cancel'),
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: createProject }, 'Create'))
+              : null,
+              !npForm && !editProject ? h('button', { className: 'ts-btn ghost', type: 'button',
+                onClick: function () { setNpForm({ name: '', color: SWATCHES[0], claim: '', availabilityPct: '100' }); setEditProject(null); } }, '＋ New project') : null);
+          }
+          function createTaskM() {
+            if (!ntmForm) return;
+            var title = (ntmForm.title || '').trim();
+            if (!ntmForm.projectId) { showToast('Pick a project'); return; }
+            if (!title) { showToast('Task title is required'); return; }
+            setBusy(true);
+            apiCall('/tasks', { method: 'POST', body: { projectId: ntmForm.projectId, title: title, description: (ntmForm.description || '').trim() } })
+              .then(function () { showToast('Task created', true); setNtmForm(Object.assign({}, ntmForm, { title: '', description: '' })); })
+              .catch(function (err) { showToast(err.message || 'create failed'); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function saveTaskEdit() {
+            if (!editTask) return;
+            var title = (editTask.title || '').trim();
+            if (!title) { showToast('Task title is required'); return; }
+            setBusy(true);
+            apiCall('/tasks/' + encodeURIComponent(editTask.id), { method: 'PATCH',
+              body: { title: title, description: (editTask.description || '').trim() } })
+              .then(function () { showToast('Task updated', true); setEditTask(null); })
+              .catch(function (err) { showToast(err.message || 'update failed'); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function deleteTaskConfirm(t2) {
+            var sessionsN = t2.sessionCount;
+            if (!window.confirm('Delete task “' + t2.title + '”' + (sessionsN ? ' with ' + sessionsN + ' session(s)?' : '?'))) return;
+            setBusy(true);
+            apiCall('/tasks/' + encodeURIComponent(t2.id), { method: 'DELETE' })
+              .then(function () { showToast('Task deleted', true); })
+              .catch(function (err) { showToast(err.message || 'delete failed'); })
+              .then(function () { setBusy(false); load.current(); });
+          }
+          function renderTasksTab() {
+            var byProj = {};
+            tasks.forEach(function (x) { (byProj[x.projectId] = byProj[x.projectId] || []).push(x); });
+            return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+              projects.map(function (p) {
+                var ts = byProj[p.id] || [];
+                return ts.length === 0 ? null : h('div', { key: p.id },
+                  h('div', { style: { fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', padding: '4px 0' } },
+                    h('span', { className: 'ts-dot-color', style: { background: p.color } }), p.name),
+                  h('table', { className: 'ts-table' },
+                    h('tbody', null, ts.map(function (x) {
+                      return h('tr', { key: x.id },
+                        h('td', null, h('div', { style: { fontWeight: 600 } }, x.title),
+                          x.description ? h('div', { className: 'ts-muted' }, x.description) : null),
+                        h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                          h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
+                            onClick: function () { setEditTask({ id: x.id, title: x.title, description: x.description || '' }); setNtmForm(null); } }, '✎'),
+                          h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
+                            onClick: function () { deleteTaskConfirm(x); } }, '🗑')));
                     }))));
+              }),
+              editTask ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
+                h('div', { style: { width: '100%', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' } }, 'Edit task'),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Title',
+                  h('input', { value: editTask.title, onChange: function (e) { setEditTask(Object.assign({}, editTask, { title: e.target.value })); } })),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Description',
+                  h('input', { value: editTask.description, onChange: function (e) { setEditTask(Object.assign({}, editTask, { description: e.target.value })); } })),
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setEditTask(null); } }, 'Cancel'),
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: saveTaskEdit }, 'Save'))
+              : null,
+              ntmForm && !editTask ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
+                h('div', { style: { width: '100%', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' } }, 'New task'),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Project',
+                  h('select', { value: ntmForm.projectId, onChange: function (e) { setNtmForm(Object.assign({}, ntmForm, { projectId: e.target.value })); } },
+                    h('option', { value: '' }, 'Project…'),
+                    projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Title',
+                  h('input', { value: ntmForm.title, onChange: function (e) { setNtmForm(Object.assign({}, ntmForm, { title: e.target.value })); } })),
+                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Description',
+                  h('input', { value: ntmForm.description, onChange: function (e) { setNtmForm(Object.assign({}, ntmForm, { description: e.target.value })); } })),
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setNtmForm(null); } }, 'Cancel'),
+                h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: createTaskM }, 'Create'))
+              : null,
+              !ntmForm && !editTask && projects.length > 0 ? h('button', { className: 'ts-btn ghost', type: 'button',
+                onClick: function () { setNtmForm({ projectId: projects[0].id, title: '', description: '' }); setEditTask(null); } }, '＋ New task') : null);
+          }
+          function renderDrawer() {
+            var tabs = [{ id: 'settings', label: 'Settings' }, { id: 'projects', label: 'Projects' }, { id: 'tasks', label: 'Tasks' }];
+            return h('div', { className: 'ts-scrim', onClick: function () { setSettingsOpen(false); } },
+              h('div', { className: 'ts-drawer', onClick: function (e) { e.stopPropagation(); } },
+                h('div', { className: 'ts-drawer-head' },
+                  h('h3', null, 'Settings'),
+                  h('button', { className: 'ts-iconbtn', type: 'button', onClick: function () { setSettingsOpen(false); } }, '✕')),
+                h('div', { className: 'ts-seg' }, tabs.map(function (tb) {
+                  return h('button', { key: tb.id, type: 'button', className: drawerTab === tb.id ? 'on' : '',
+                    onClick: function () { setDrawerTab(tb.id); } }, tb.label);
+                })),
+                drawerTab === 'settings' ? renderSettingsTab()
+                  : drawerTab === 'projects' ? renderProjectsTab()
+                  : renderTasksTab()));
+          }
+          function renderConfirmModal() {
+            if (!confirmStart) return null;
+            var sp = projects.find(function (p) { return p.id === openSession.projectId; });
+            var st = tasks.find(function (x) { return x.id === openSession.taskId; });
+            var elapsed = fmtElapsed((Date.now() + cache.skewMs) - Date.parse(openSession.start));
+            return h('div', { className: 'ts-scrim center', onClick: function () { setConfirmStart(null); } },
+              h('div', { className: 'ts-modal-card', onClick: function (e) { e.stopPropagation(); } },
+                h('div', { style: { fontWeight: 700 } }, 'Stop the running timer first?'),
+                h('div', { style: { fontSize: '12px', opacity: .85 } },
+                  'Running: ' + (sp ? sp.name : '—') + ' · ' + (st ? st.title : '—') + ' — ' + elapsed),
+                h('textarea', { style: { minHeight: 52 }, placeholder: 'Note for the running session (optional)',
+                  value: confirmNote, onChange: function (e) { setConfirmNote(e.target.value); } }),
+                h('div', { className: 'ts-pop-actions' },
+                  h('button', { className: 'ts-btn ghost', type: 'button', onClick: function () { setConfirmStart(null); } }, 'Cancel'),
+                  h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: confirmStopAndStart }, 'Stop & start new'))));
           }
 
           return h('div', { className: 'ts-panel' },
             h('style', null, CSS),
-            toast ? h('div', { className: 'ts-toast' }, toast) : null,
+            toast ? h('div', { className: 'ts-toast' + (toastOk ? ' ok' : '') }, toast) : null,
             renderHeader(),
             state ? renderTimerStrip() : h('div', { className: 'ts-loading' }, 'Loading…'),
             renderViewBar(),
             renderPeriodBar(),
+            renderQuickAdd(),
             !state || !sessionsData
               ? h('div', { className: 'ts-loading' }, 'Loading…')
               : view === 'projects' ? renderProjectsView()
               : view === 'tasks' ? renderTasksView()
               : renderDurationView(),
+            settingsOpen ? renderDrawer() : null,
+            renderConfirmModal(),
             h('div', { style: { fontSize: '10.5px', opacity: .45, textAlign: 'center' } },
               'dsh-timesheet v0.1.0'));
         }
