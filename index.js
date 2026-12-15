@@ -13,6 +13,10 @@ import { loadStore, saveStore, storeFilePath } from './lib/store.js'
 
 export const inject = []
 
+// Exported for the http e2e harness (test/http.test.mjs); cordis uses
+// {inject, apply} only.
+export { makeRequestHandler }
+
 /** Loopback trust fence: request must come from this machine AND carry a
  *  same-origin Host/Origin (same semantics as dsh-doc-workflow's routes). */
 function isLoopbackRequest(req) {
