@@ -147,6 +147,14 @@
         '.ts-checkrow{display:flex;gap:4px;flex-wrap:wrap}',
         '.ts-checkrow label{display:flex;align-items:center;gap:4px;font-size:11.5px;border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:7px;padding:4px 7px;cursor:pointer}',
         '.ts-perm{font-size:11.5px;opacity:.8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+        '.ts-qa-rows{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-separator,#26262f)}',
+        '.ts-qa-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;border:1px solid var(--dsw-alias-border-separator,#26262f);border-radius:9px;padding:8px 9px}',
+        '.ts-qa-row .ts-field{flex:1 1 110px}',
+        '.ts-qa-row .ts-field.desc{flex:1 1 100%}',
+        '.ts-qa-x{appearance:none;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:13px;padding:4px 7px;border-radius:6px;align-self:flex-start}',
+        '.ts-qa-x:hover{opacity:1;background:rgba(214,68,68,.18);color:#ff8b8e}',
+        '.ts-qa-sum{font-size:11.5px;opacity:.75;margin-left:auto;white-space:nowrap}',
+        '.ts-qa-foot{display:flex;align-items:center;gap:8px;padding:2px 12px 12px}',
       ].join('\n');
 
       function apiCall(path, opts) {
@@ -238,7 +246,7 @@
           var _settings = useState(false); var settingsOpen = _settings[0], setSettingsOpen = _settings[1];
           var _drawerTab = useState('settings'); var drawerTab = _drawerTab[0], setDrawerTab = _drawerTab[1];
           var _qaOpen = useState(false); var qaOpen = _qaOpen[0], setQaOpen = _qaOpen[1];
-          var _qa = useState({ projectId: '', taskId: '', date: '', start: '', end: '', description: '' }); var qa = _qa[0], setQa = _qa[1];
+          var _qa = useState({ date: '', rows: [{ projectId: '', taskId: '', start: '', end: '', description: '' }] }); var qa = _qa[0], setQa = _qa[1];
           var _qaErr = useState(''); var qaErr = _qaErr[0], setQaErr = _qaErr[1];
           var _newTaskOpen = useState(false); var newTaskOpen = _newTaskOpen[0], setNewTaskOpen = _newTaskOpen[1];
           var _nt = useState({ title: '', description: '' }); var nt = _nt[0], setNt = _nt[1];
@@ -573,64 +581,143 @@
             return h('div', { className: openSession ? 'ts-strip running' : 'ts-strip' }, runningRow, pickerRow);
           }
 
-          function qaSet(key, value) {
-            var next = Object.assign({}, qa);
-            next[key] = value;
-            if (key === 'projectId') next.taskId = '';
-            setQa(next);
+          function qaPrefillDate() {
+            return period === 'day' ? ref : todayRefLocal();
+          }
+          function qaBaseRow(projectId) {
+            return { projectId: projectId || '', taskId: '', start: '', end: '', description: '' };
+          }
+          function qaToggle() {
+            var open = !qaOpen;
+            setQaOpen(open);
+            if (open) setQa({ date: qaPrefillDate(), rows: [qaBaseRow('')] });
+            setQaErr('');
+          }
+          function qaSetDate(value) {
+            setQa({ date: value, rows: qa.rows });
+          }
+          function qaSetRow(i, key, value) {
+            var rows = qa.rows.map(function (r, ri) {
+              if (ri !== i) return r;
+              var nr = Object.assign({}, r);
+              nr[key] = value;
+              if (key === 'projectId') nr.taskId = '';
+              return nr;
+            });
+            setQa({ date: qa.date, rows: rows });
+          }
+          function qaAddRow() {
+            var last = qa.rows[qa.rows.length - 1];
+            var row = { projectId: last ? last.projectId : '', taskId: '',
+              start: last ? last.end : '', end: '', description: '' };
+            setQa({ date: qa.date, rows: qa.rows.concat([row]) });
+            setQaErr('');
+          }
+          function qaRemoveRow(i) {
+            var rows = qa.rows.filter(function (r, ri) { return ri !== i; });
+            if (rows.length === 0) rows = [qaBaseRow('')];
+            setQa({ date: qa.date, rows: rows });
+          }
+          function qaValidate() {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(qa.date)) return 'Date is required';
+            for (var i = 0; i < qa.rows.length; i++) {
+              var r = qa.rows[i];
+              if (!r.projectId || !r.taskId) return 'Row ' + (i + 1) + ': pick a project and a task';
+              if (!HM_RE.test(r.start) || !HM_RE.test(r.end)) return 'Row ' + (i + 1) + ': start/end must be HH:MM (24h)';
+              if (r.end <= r.start) return 'Row ' + (i + 1) + ': end must be after start \u2014 same-day rule: split across midnight into two rows';
+            }
+            return '';
+          }
+          function qaRowMinutes() {
+            var m = 0;
+            for (var i = 0; i < qa.rows.length; i++) {
+              var r = qa.rows[i];
+              if (HM_RE.test(r.start) && HM_RE.test(r.end) && r.end > r.start) {
+                var a = r.start.split(':'), b = r.end.split(':');
+                m += (parseInt(b[0], 10) * 60 + parseInt(b[1], 10)) - (parseInt(a[0], 10) * 60 + parseInt(a[1], 10));
+              }
+            }
+            return m;
           }
           function submitQuickAdd() {
-            var body = {
-              projectId: qa.projectId, taskId: qa.taskId, date: qa.date,
-              start: qa.start, end: qa.end, description: (qa.description || '').trim(),
-            };
-            if (!body.projectId || !body.taskId) { setQaErr('Pick a project and a task'); return; }
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date)) { setQaErr('Date is required'); return; }
-            if (!HM_RE.test(body.start) || !HM_RE.test(body.end)) { setQaErr('Start/end must be HH:MM (24h)'); return; }
-            if (body.end <= body.start) { setQaErr('End must be after start — same-day rule: split across midnight into two rows'); return; }
+            var err = qaValidate();
+            if (err) { setQaErr(err); return; }
             setQaErr('');
             setBusy(true);
-            apiCall('/sessions', { method: 'POST', body: body })
-              .then(function (res) {
-                showToast('Logged ' + fmtHM(res.session.durationMin), true);
-                setQa({ projectId: qa.projectId, taskId: '', date: qa.date, start: '', end: '', description: '' });
-                setQaOpen(false);
-              })
-              .catch(function (err) { setQaErr(err.message || 'add failed'); })
-              .then(function () { setBusy(false); load.current(); });
+            var bodies = qa.rows.map(function (r) {
+              return { projectId: r.projectId, taskId: r.taskId, date: qa.date,
+                start: r.start, end: r.end, description: (r.description || '').trim() };
+            });
+            // Sequential POSTs so a server-side rejection says which row failed.
+            var seq = Promise.resolve({});
+            var done = 0, totalMin = 0, failMsg = '';
+            bodies.forEach(function (body, i) {
+              seq = seq.then(function (prev) {
+                if (prev && prev.__err) return prev;
+                return apiCall('/sessions', { method: 'POST', body: body }).then(function () {
+                  return {};
+                }).catch(function (e2) {
+                  return { __err: (e2 && e2.message ? e2.message : 'add failed') + ' (row ' + (i + 1) + ')' };
+                });
+              });
+            });
+            seq.then(function (lastRes) {
+              failMsg = (lastRes && lastRes.__err) || '';
+              var okBodies = bodies;
+              if (failMsg) {
+                var m = /row (\d+)/.exec(failMsg);
+                if (m) okBodies = bodies.slice(0, parseInt(m[1], 10) - 1);
+              }
+              void okBodies; void done; void totalMin;
+              if (failMsg) showToast(failMsg, false);
+              else showToast('Logged ' + String(bodies.length) + ' session' + (bodies.length === 1 ? '' : 's') + ' on ' + qa.date, true);
+              setQa({ date: qa.date, rows: [qaBaseRow(bodies.length ? bodies[0].projectId : '')] });
+              setQaOpen(false);
+              setBusy(false);
+              load.current();
+            });
           }
           function renderQuickAdd() {
-            var scopedTasks = tasks.filter(function (x) { return x.projectId === qa.projectId; });
+            var rows = qa.rows;
             return h('div', { className: 'ts-qadd' },
-              h('div', { className: 'ts-qadd-head', onClick: function () {
-                    var open = !qaOpen;
-                    setQaOpen(open);
-                    if (open && !qa.date) qaSet('date', todayRefLocal());
-                    setQaErr('');
-                  } },
-                h('span', null, '＋ Add session (manual)'),
-                h('span', null, qaOpen ? '▾' : '▸')),
-              qaOpen ? h('div', { className: 'ts-form' },
-                h('label', { className: 'ts-field' }, 'Project',
-                  h('select', { value: qa.projectId, onChange: function (e) { qaSet('projectId', e.target.value); } },
-                    h('option', { value: '' }, 'Project…'),
-                    projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
-                h('label', { className: 'ts-field' }, 'Task',
-                  h('select', { value: qa.taskId, onChange: function (e) { qaSet('taskId', e.target.value); } },
-                    h('option', { value: '' }, 'Task…'),
-                    scopedTasks.map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))),
+              h('div', { className: 'ts-qadd-head', onClick: qaToggle },
+                h('span', null, '\uFF0B Add session(s) for a day'),
+                h('span', null, qaOpen ? '\u25BE' : '\u25B8')),
+              qaOpen ? h('div', { className: 'ts-form', style: { paddingBottom: 0 } },
                 h('label', { className: 'ts-field' }, 'Date',
-                  h('input', { type: 'date', value: qa.date, onChange: function (e) { qaSet('date', e.target.value); } })),
-                h('label', { className: 'ts-field' }, 'Start',
-                  h('input', { type: 'time', value: qa.start, onChange: function (e) { qaSet('start', e.target.value); } })),
-                h('label', { className: 'ts-field' }, 'End',
-                  h('input', { type: 'time', value: qa.end, onChange: function (e) { qaSet('end', e.target.value); } })),
-                h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Description',
-                  h('input', { type: 'text', value: qa.description, placeholder: 'What was done (optional)',
-                    onChange: function (e) { qaSet('description', e.target.value); } })),
-                qaErr ? h('div', { className: 'ts-err' }, qaErr) : null,
-                h('button', { className: 'ts-btn', type: 'button', disabled: busy,
-                  onClick: submitQuickAdd }, 'Add')) : null);
+                  h('input', { type: 'date', value: qa.date, onChange: function (e) { qaSetDate(e.target.value); } })),
+                h('span', { className: 'ts-qa-sum' },
+                  String(rows.length) + ' row' + (rows.length === 1 ? '' : 's') + ' \u00B7 total ' + fmtHM(qaRowMinutes()))) : null,
+              qaOpen ? h('div', { className: 'ts-qa-rows' },
+                rows.map(function (r, i) {
+                  var scoped = tasks.filter(function (x) { return x.projectId === r.projectId; });
+                  return h('div', { key: i, className: 'ts-qa-row' },
+                    h('label', { className: 'ts-field' }, 'Project',
+                      h('select', { value: r.projectId, onChange: function (e) { qaSetRow(i, 'projectId', e.target.value); } },
+                        h('option', { value: '' }, 'Project\u2026'),
+                        projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                    h('label', { className: 'ts-field' }, 'Task',
+                      h('select', { value: r.taskId, onChange: function (e) { qaSetRow(i, 'taskId', e.target.value); } },
+                        h('option', { value: '' }, 'Task\u2026'),
+                        scoped.map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))),
+                    h('label', { className: 'ts-field' }, 'Start',
+                      h('input', { type: 'time', value: r.start, onChange: function (e) { qaSetRow(i, 'start', e.target.value); } })),
+                    h('label', { className: 'ts-field' }, 'End',
+                      h('input', { type: 'time', value: r.end, onChange: function (e) { qaSetRow(i, 'end', e.target.value); } })),
+                    h('label', { className: 'ts-field desc' }, 'Description',
+                      h('input', { type: 'text', value: r.description, placeholder: 'What was done (optional)',
+                        onChange: function (e) { qaSetRow(i, 'description', e.target.value); } })),
+                    rows.length > 1 ? h('button', { className: 'ts-qa-x', type: 'button', title: 'Remove row',
+                      onClick: function () { qaRemoveRow(i); } }, '\u2715') : null);
+                }),
+                qaErr ? h('div', { className: 'ts-err' }, qaErr) : null) : null,
+              qaOpen ? h('div', { className: 'ts-qa-foot' },
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: qaAddRow }, '\uFF0B Row'),
+                h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 8 } },
+                  h('button', { className: 'ts-btn ghost', type: 'button',
+                    onClick: function () { setQaOpen(false); setQaErr(''); } }, 'Cancel'),
+                  h('button', { className: 'ts-btn', type: 'button', disabled: busy,
+                    onClick: submitQuickAdd }, 'Save'))) : null);
           }
 
           function renderViewBar() {

@@ -22,7 +22,11 @@ The **Timesheet** tab appears in the right sidebar (next to Docflow/Graphify).
 - **Timer strip** — pick a project + task (or create one inline with **＋**), press **▶ Start**. The elapsed
   clock ticks live; **Stop** accepts an optional note. Starting while a timer runs asks to stop it first
   (one open timer at a time — the API answers `409 SESSION_OPEN` with guidance).
-- **＋ Add session (manual)** — log a finished block: project, task, date, `HH:MM` start/end, description.
+- **＋ Add session(s)** — retro-fill finished work for **any day** (the date field is prefilled from the day you
+  are viewing in Day view): add N rows in one go — project, task, `HH:MM` start/end, description. Each new row
+  inherits the previous row's project and end time, so a whole morning is a few clicks. Saved rows show in the
+  Duration view, where each is individually editable/deletable. Sessions never cross midnight (same-day rule):
+  split a block that spans midnight into two rows.
   A day is a single row per block; blocks crossing midnight must be split (same-day rule).
 - **Views** — *Projects* (minutes + availability per project), *Tasks* (per selected project, expandable to
   its sessions), *Duration* (the register: project, task, date, start/end, minutes — with edit/delete actions).
