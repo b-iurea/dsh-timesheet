@@ -149,6 +149,40 @@ test('addManualSession rejects end <= start with same-day message', () => {
   assert.throws(() => addManualSession(s, { projectId: 'p1', taskId: 't1', date: '2026-14-01', start: '09:00', end: '10:00' }), (e) => e.code === 'INVALID_RANGE')
 })
 
+test('addManualSession quick mode: date+durationMin stores anchored session', () => {
+  const s = seeded()
+  const { session } = addManualSession(s, { projectId: 'p1', taskId: 't1', date: '2026-12-14', durationMin: 90, note: 'n' })
+  assert.equal(session.durationMin, 90)
+  assert.equal(session.date, '2026-12-14')
+  assert.equal(session.quick, true)
+  assert.match(session.start, /^2026-12-14T00:00:00/)
+  assert.equal(session.end, session.start)
+  const day = listSessions(s, { period: 'day', ref: '2026-12-14' })
+  assert.equal(day.totals.minutes, 90)
+  assert.equal(day.totals.count, 1)
+})
+
+test('addManualSession quick mode rejects bad durations and bad dates', () => {
+  const s = seeded()
+  for (const bad of [0, -5, 1441, 90.5, '90']) {
+    assert.throws(() => addManualSession(s, { projectId: 'p1', taskId: 't1', date: '2026-12-14', durationMin: bad }),
+      (e) => e.code === 'INVALID_RANGE', `durationMin=${bad}`)
+  }
+  assert.throws(() => addManualSession(s, { projectId: 'p1', taskId: 't1', date: '2026-13-40', durationMin: 90 }),
+    (e) => e.code === 'INVALID_RANGE')
+})
+
+test('updateSession durationMin-only patch recomputes end and keeps start', () => {
+  const s = seeded()
+  const { session } = addManualSession(s, { projectId: 'p1', taskId: 't1', date: '2026-12-14', start: '09:00', end: '10:00' })
+  const before = session.start
+  const { session: edited } = updateSession(s, session.id, { durationMin: 30 })
+  assert.equal(edited.durationMin, 30)
+  assert.equal(edited.start, before)
+  assert.match(edited.end, /T09:30:00/)
+  assert.throws(() => updateSession(s, session.id, { durationMin: 0 }), (e) => e.code === 'INVALID_RANGE')
+})
+
 test('updateSession revalidates and recomputes duration keeping offset; open session not resizable', () => {
   const s = seeded()
   withSession(s, { id: 's1', projectId: 'p1', taskId: 't1', date: '2026-12-14', start: '2026-12-14T09:00:00+01:00', end: '2026-12-14T10:00:00+01:00', durationMin: 60 })

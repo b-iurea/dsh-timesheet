@@ -22,13 +22,12 @@ The **Timesheet** tab appears in the right sidebar (next to Docflow/Graphify).
 - **Timer strip** — pick a project + task (or create one inline with **＋**), press **▶ Start**. The elapsed
   clock ticks live; **Stop** accepts an optional note. Starting while a timer runs asks to stop it first
   (one open timer at a time — the API answers `409 SESSION_OPEN` with guidance).
-- **＋ Add session(s)** — retro-fill finished work for **any day** (the date field is prefilled from the day you
-  are viewing in Day view): add N rows in one go — project, task, `HH:MM` start/end, description. Each new row
-  inherits the previous row's project and end time, so a whole morning is a few clicks. **End** preset chips
-  (`Start: now`, `15m`/`30m`/`1h`/`2h`) fill the times for you. Saved rows show in the
-  Duration view, where each is individually editable/deletable. Sessions never cross midnight (same-day rule):
-  split a block that spans midnight into two rows.
-  A day is a single row per block; blocks crossing midnight must be split (same-day rule).
+- **Quick-log (no clock times)** — the whole workday can be logged without ever touching hours: pick a
+  project + task (the last pick is remembered), then tap the duration chips **+30m / +1h / +2h / +4h** (plus a
+  custom minutes field). Taps **accumulate** — 30m then 1h shows a live **1h 30m** total (each tap is a
+  removable token, so fixing a mis-click is one click) — and **Save** stores one session on the selected date.
+  The legacy start/end clock form is gone; the Duration view shows date + total only (sessions created by the
+  timer keep their real start stamp internally; exports keep the accounting columns).
 - **Views** — *Projects* (minutes + availability per project), *Tasks* (per selected project, expandable to
   its sessions), *Duration* (the register: project, task, date, start/end, minutes — with edit/delete actions).
 - **Period** — *Day / Week (Mon-first) / Month* with ‹ › navigation, in one merged toolbar with the view switch;
