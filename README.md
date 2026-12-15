@@ -24,14 +24,19 @@ The **Timesheet** tab appears in the right sidebar (next to Docflow/Graphify).
   (one open timer at a time — the API answers `409 SESSION_OPEN` with guidance).
 - **＋ Add session(s)** — retro-fill finished work for **any day** (the date field is prefilled from the day you
   are viewing in Day view): add N rows in one go — project, task, `HH:MM` start/end, description. Each new row
-  inherits the previous row's project and end time, so a whole morning is a few clicks. Saved rows show in the
+  inherits the previous row's project and end time, so a whole morning is a few clicks. **End** preset chips
+  (`Start: now`, `15m`/`30m`/`1h`/`2h`) fill the times for you. Saved rows show in the
   Duration view, where each is individually editable/deletable. Sessions never cross midnight (same-day rule):
   split a block that spans midnight into two rows.
   A day is a single row per block; blocks crossing midnight must be split (same-day rule).
 - **Views** — *Projects* (minutes + availability per project), *Tasks* (per selected project, expandable to
   its sessions), *Duration* (the register: project, task, date, start/end, minutes — with edit/delete actions).
-- **Period** — *Day / Week (Mon-first) / Month* with ‹ › navigation; totals line shows minutes, session count
-  and availability against your configured work window.
+- **Period** — *Day / Week (Mon-first) / Month* with ‹ › navigation, in one merged toolbar with the view switch;
+  the metrics card leads with the big total and a budget bar (minutes vs work budget — day minutes, times
+  working days for week/month; turns amber past 100%).
+- **Keyboard** — `S` starts/stops the timer (keyboard Stop saves with an empty note), `Esc` closes the
+  Stop/CSV/New-task popovers, the confirm dialog and the settings drawer (no input focused). The last
+  project+task pick is remembered (localStorage), so consecutive days log with one click.
 - **CSV / XLSX** — CSV exports the selected project's rows for the period (UTF-8 BOM, Excel-friendly);
   XLSX builds one sheet per project + a Summary sheet (availability %, days worked, totals, averages).
 - **Gear (Settings & managers)** — work window start/end, workdays, day minutes, reminder interval,

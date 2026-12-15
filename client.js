@@ -58,104 +58,151 @@
         'guide.desc': 'Consuntivare l’orario di lavoro: progetti, task e durate con export CSV/XLSX.',
       };
 
-      var CSS = [
-        '.ts-panel{--ts-accent:#6128FF;font:13px/1.45 var(--dsw-font-sans,system-ui,sans-serif);',
-        'color:var(--dsw-alias-text-primary,#e8e8ef);background:var(--dsw-specific-sidebar-fill,#16161d);',
-        'padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px;min-height:100%;box-sizing:border-box;}',
-        '.ts-panel *{box-sizing:border-box}',
-        '.ts-head{display:flex;align-items:center;justify-content:space-between;gap:8px}',
-        '.ts-brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:.2px}',
-        '.ts-brand svg{flex:0 0 auto}',
-        '.ts-gear{appearance:none;border:1px solid var(--dsw-alias-border-primary,#33333f);background:transparent;',
-        'color:inherit;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer}',
-        '.ts-gear:hover{background:var(--dsw-alias-surface-hover,#22222c)}',
-        '.ts-strip{border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:10px;padding:10px 12px;',
-        'display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--dsw-alias-surface-secondary,#1c1c24)}',
-        '.ts-strip.running{border-color:var(--ts-accent)}',
-        '.ts-running-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}',
-        '.ts-dot{width:9px;height:9px;border-radius:50%;background:var(--ts-accent);animation:ts-pulse 1.2s ease-in-out infinite}',
-        '@keyframes ts-pulse{0%,100%{opacity:1}50%{opacity:.35}}',
-        '.ts-elapsed{font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;letter-spacing:.5px}',
-        '.ts-ctx-label{font-weight:600}',
-        '.ts-ctx-task{opacity:.75;font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-        '.ts-select{flex:1 1 130px;min-width:110px;appearance:none;border:1px solid var(--dsw-alias-border-primary,#33333f);',
-        'border-radius:8px;padding:6px 8px;background:var(--dsw-alias-surface-primary,#191921);color:inherit;font:inherit;max-width:46%}',
-        '.ts-btn{appearance:none;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;',
-        'background:var(--ts-accent);color:#fff}',
-        '.ts-btn:disabled{opacity:.45;cursor:not-allowed}',
-        '.ts-btn.stop{background:#d64545}',
-        '.ts-btn.ghost{background:transparent;color:inherit;border:1px solid var(--dsw-alias-border-primary,#33333f)}',
-        '.ts-seg{display:flex;border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:9px;overflow:hidden;width:100%}',
-        '.ts-seg button{flex:1;appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;',
-        'padding:6px 4px;cursor:pointer}',
-        '.ts-seg button.on{background:var(--ts-accent);color:#fff}',
-        '.ts-period{display:flex;align-items:center;gap:8px}',
-        '.ts-period .ts-seg{flex:0 0 auto;width:auto}',
-        '.ts-period .ts-seg button{padding:6px 12px;font-size:12px}',
-        '.ts-nav{display:flex;align-items:center;gap:6px;margin-left:auto}',
-        '.ts-nav button{appearance:none;border:1px solid var(--dsw-alias-border-primary,#33333f);background:transparent;',
-        'color:inherit;border-radius:7px;width:26px;height:26px;cursor:pointer;line-height:1}',
-        '.ts-nav button:hover{background:var(--dsw-alias-surface-hover,#22222c)}',
-        '.ts-range-label{font-weight:600;font-size:13px;min-width:120px;text-align:center}',
-        '.ts-avail{font-size:12px;opacity:.8;margin-left:auto;white-space:nowrap}',
-        '.ts-area{border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:10px;overflow:hidden;flex:1 1 auto}',
-        '.ts-totals{display:flex;align-items:center;gap:14px;padding:8px 12px;font-weight:700;font-size:12.5px;',
-        'border-bottom:1px solid var(--dsw-alias-border-primary,#33333f);background:var(--dsw-alias-surface-secondary,#1c1c24)}',
-        '.ts-totals .ts-avail{margin-left:auto}',
-        '.ts-table{width:100%;border-collapse:collapse;font-size:12.5px}',
-        '.ts-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;opacity:.65;',
-        'padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-primary,#33333f);white-space:nowrap}',
-        '.ts-table td{padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-separator,#26262f);vertical-align:top}',
-        '.ts-table tr:last-child td{border-bottom:0}',
-        '.ts-table tr.ts-clickable{cursor:pointer}',
-        '.ts-table tr.ts-clickable:hover td{background:var(--dsw-alias-surface-hover,#22222c)}',
-        '.ts-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
-        '.ts-muted{opacity:.6;font-size:11.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-        '.ts-chev{display:inline-block;width:14px;text-align:center;cursor:pointer;user-select:none}',
-        '.ts-empty{padding:26px 12px;text-align:center;opacity:.65;font-size:12.5px}',
-        '.ts-loading{padding:30px 12px;text-align:center;opacity:.6;font-size:12.5px}',
-        '.ts-sub section{border-bottom:1px solid var(--dsw-alias-border-separator,#26262f)}',
-        '.ts-sub section:last-child{border-bottom:0}',
-        '.ts-pop{position:relative}',
-        '.ts-popover{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:250px;border:1px solid var(--dsw-alias-border-primary,#33333f);',
-        'border-radius:10px;background:var(--dsw-alias-surface-primary,#1b1b23);padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}',
-        '.ts-popover textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--dsw-alias-border-primary,#33333f);',
-        'border-radius:8px;background:var(--dsw-alias-surface-secondary,#15151b);color:inherit;font:inherit;padding:6px 8px}',
-        '.ts-pop-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}',
-        '.ts-toast{position:sticky;top:8px;align-self:center;z-index:40;max-width:92%;padding:8px 14px;border-radius:9px;',
-        'font-size:12.5px;font-weight:600;background:#d64545;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}',
-        '.ts-dot-color{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline}',
-        '.ts-toast.ok{background:#30a46c}',
-        '.ts-panel{position:relative}',
-        '.ts-iconbtn{appearance:none;border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px}',
-        '.ts-iconbtn:hover{background:var(--dsw-alias-surface-hover,#22222c)}',
-        '.ts-qadd{border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:10px;overflow:hidden}',
-        '.ts-qadd-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;',
-        'font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--dsw-alias-surface-secondary,#1c1c24)}',
-        '.ts-form{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:flex-end}',
-        '.ts-field{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;opacity:.9}',
-        '.ts-field input,.ts-field select,.ts-field textarea{font:inherit;padding:5px 7px;border-radius:7px;',
-        'border:1px solid var(--dsw-alias-border-primary,#33333f);background:var(--dsw-alias-surface-primary,#15151b);color:inherit;max-width:100%}',
-        '.ts-err{color:#ff6b6e;font-size:11px;font-weight:600;width:100%}',
-        '.ts-scrim{position:absolute;inset:0;z-index:50;background:rgba(8,8,12,.55);display:flex;justify-content:flex-end}',
-        '.ts-scrim.center{justify-content:center}',
-        '.ts-drawer{width:min(92%,340px);height:100%;overflow-y:auto;background:var(--dsw-specific-sidebar-fill,#18181f);border-left:1px solid var(--dsw-alias-border-primary,#33333f);padding:12px;display:flex;flex-direction:column;gap:10px}',
-        '.ts-drawer-head{display:flex;align-items:center;justify-content:space-between}',
-        '.ts-modal-card{width:min(88%,310px);margin-top:14vh;background:var(--dsw-alias-surface-primary,#1b1b23);border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto}',
-        '.ts-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;appearance:none}',
-        '.ts-swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--ts-accent)}',
-        '.ts-checkrow{display:flex;gap:4px;flex-wrap:wrap}',
-        '.ts-checkrow label{display:flex;align-items:center;gap:4px;font-size:11.5px;border:1px solid var(--dsw-alias-border-primary,#33333f);border-radius:7px;padding:4px 7px;cursor:pointer}',
-        '.ts-perm{font-size:11.5px;opacity:.8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-        '.ts-qa-rows{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--dsw-alias-border-separator,#26262f)}',
-        '.ts-qa-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;border:1px solid var(--dsw-alias-border-separator,#26262f);border-radius:9px;padding:8px 9px}',
-        '.ts-qa-row .ts-field{flex:1 1 110px}',
-        '.ts-qa-row .ts-field.desc{flex:1 1 100%}',
-        '.ts-qa-x{appearance:none;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:13px;padding:4px 7px;border-radius:6px;align-self:flex-start}',
-        '.ts-qa-x:hover{opacity:1;background:rgba(214,68,68,.18);color:#ff8b8e}',
-        '.ts-qa-sum{font-size:11.5px;opacity:.75;margin-left:auto;white-space:nowrap}',
-        '.ts-qa-foot{display:flex;align-items:center;gap:8px;padding:2px 12px 12px}',
-      ].join('\n');
+      var CSS = `
+.ts-panel{--ts-accent:#6128FF;--ts-success:#17a673;--ts-danger:#e5484d;--ts-warn:#d28e14;
+--ts-line:color-mix(in srgb,currentColor 18%,transparent);--ts-sep:color-mix(in srgb,currentColor 10%,transparent);
+--ts-fill:color-mix(in srgb,currentColor 7%,transparent);--ts-fill2:color-mix(in srgb,currentColor 12%,transparent);
+font:13px/1.45 var(--dsw-font-sans,system-ui,-apple-system,'Segoe UI',sans-serif);
+color:var(--dsw-alias-text-primary,#e8e8ef);background:var(--dsw-specific-sidebar-fill,#16161d);
+height:100%;max-height:100%;overflow-y:auto;padding:0 14px 18px;display:flex;flex-direction:column;gap:10px;
+box-sizing:border-box;position:relative;scrollbar-gutter:stable;}
+.ts-panel *{box-sizing:border-box}
+.ts-top{position:sticky;top:0;z-index:30;background:var(--dsw-specific-sidebar-fill,#16161d);
+margin:0 -14px;padding:10px 14px 9px;display:flex;flex-direction:column;gap:8px;
+border-bottom:1px solid var(--ts-sep);box-shadow:0 6px 12px -10px rgba(0,0,0,.55)}
+.ts-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ts-brand{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.3px;opacity:.85}
+.ts-brand svg{flex:0 0 auto;opacity:.9}
+.ts-actions{display:flex;align-items:center;gap:2px}
+.ts-iconbtn{appearance:none;border:0;background:transparent;color:inherit;cursor:pointer;font-size:12px;
+padding:5px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,opacity .12s}
+.ts-iconbtn:hover{background:var(--ts-fill2)}
+.ts-iconbtn:disabled{opacity:.4;cursor:not-allowed}
+.ts-hero{background:var(--ts-fill);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ts-hero.running{background:color-mix(in srgb,var(--ts-accent) 10%,transparent)}
+.ts-running-ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-dot{width:9px;height:9px;border-radius:50%;background:var(--ts-accent);animation:ts-pulse 1.2s ease-in-out infinite;flex:0 0 auto}
+@keyframes ts-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.ts-elapsed{font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;letter-spacing:.4px}
+.ts-ctx-label{font-weight:700;display:flex;align-items:center;gap:6px;min-width:0}
+.ts-ctx-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-ctx-task{opacity:.7;font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-ctx-from{opacity:.55;font-size:11px;font-variant-numeric:tabular-nums}
+.ts-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-select{flex:1 1 120px;min-width:100px;appearance:none;border:1px solid var(--ts-line);
+border-radius:8px;padding:6px 8px;background:transparent;color:inherit;font:inherit;max-width:40%;transition:border-color .12s}
+.ts-select:hover{border-color:color-mix(in srgb,currentColor 28%,transparent)}
+.ts-btn{appearance:none;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;
+background:var(--ts-accent);color:#fff;display:inline-flex;align-items:center;gap:6px;
+transition:filter .12s,transform .06s,opacity .12s,background .12s}
+.ts-btn:hover{filter:brightness(1.1)}
+.ts-btn:active{transform:translateY(1px)}
+.ts-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.ts-btn.start{background:var(--ts-success);padding:7px 18px;font-size:13px}
+.ts-btn.stop{background:var(--ts-danger)}
+.ts-btn.ghost{background:transparent;color:inherit;border:1px solid var(--ts-line)}
+.ts-btn.ghost:hover{background:var(--ts-fill);filter:none}
+.ts-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-seg{display:flex;border:1px solid var(--ts-line);border-radius:9px;overflow:hidden;background:transparent;padding:1px}
+.ts-seg.view{flex:1 1 170px}
+.ts-seg button{flex:1;appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;
+padding:5px 8px;font-size:12px;cursor:pointer;border-radius:8px;transition:background .12s,color .12s;white-space:nowrap}
+.ts-seg button.on{background:var(--ts-accent);color:#fff;font-weight:700}
+.ts-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.ts-nav button{appearance:none;border:1px solid var(--ts-line);background:transparent;color:inherit;
+border-radius:7px;width:24px;height:24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s}
+.ts-nav button:hover{background:var(--ts-fill2)}
+.ts-range-label{font-weight:600;font-size:12px;min-width:86px;max-width:150px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-metrics{background:var(--ts-fill);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:6px}
+.ts-metrics-row{display:flex;align-items:baseline;gap:10px}
+.ts-metric-big{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.ts-metric-sub{font-size:11.5px;opacity:.7;font-weight:600}
+.ts-metric-avail{margin-left:auto;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.ts-bar{height:6px;border-radius:99px;background:var(--ts-fill2);overflow:hidden}
+.ts-bar-fill{height:100%;border-radius:99px;background:var(--ts-accent);transition:width .25s ease}
+.ts-bar-fill.over{background:var(--ts-warn)}
+.ts-cap{display:flex;justify-content:space-between;font-size:10.5px;opacity:.6;font-weight:600}
+.ts-strip{background:var(--ts-fill);border-radius:12px;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ts-area{display:flex;flex-direction:column;gap:10px}
+.ts-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ts-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;opacity:.6;
+padding:6px 10px;border-bottom:1px solid var(--ts-sep);white-space:nowrap;background:transparent}
+.ts-table td{padding:6px 10px;border-bottom:1px solid var(--ts-sep);vertical-align:top}
+.ts-table tr:last-child td{border-bottom:0}
+.ts-table tbody tr{transition:background .1s}
+.ts-table tr.ts-clickable{cursor:pointer}
+.ts-table tr.ts-clickable:hover td{background:var(--ts-fill)}
+.ts-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.ts-muted{opacity:.6;font-size:11px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-chev{display:inline-flex;width:16px;justify-content:center;cursor:pointer;user-select:none;border-radius:5px;transition:background .12s;padding:1px}
+.ts-chev:hover{background:var(--ts-fill2)}
+.ts-dot-color{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:baseline;flex:0 0 auto;border:1px solid rgba(0,0,0,.15)}
+.ts-empty{padding:22px 12px;text-align:center;opacity:.65;font-size:12.5px}
+.ts-loading{padding:20px 12px;text-align:center;opacity:.6;font-size:12px}
+.ts-skel{display:flex;flex-direction:column;gap:8px;padding:12px 4px}
+.ts-skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ts-fill) 25%,var(--ts-fill2) 50%,var(--ts-fill) 75%);
+background-size:200% 100%;animation:ts-shimmer 1.1s linear infinite}
+.ts-skel i:nth-child(2){width:82%}.ts-skel i:nth-child(3){width:64%}.ts-skel i:nth-child(4){width:76%}
+@keyframes ts-shimmer{0%{background-position:120% 0}100%{background-position:-40% 0}}
+.ts-pop{position:relative}
+.ts-popover{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:250px;border:1px solid var(--ts-line);
+border-radius:10px;background:var(--dsw-alias-surface-primary,#1b1b23);color:var(--dsw-alias-text-primary,#e8e8ef);
+padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);animation:ts-rise .14s ease}
+@keyframes ts-rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ts-popover textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--ts-line);
+border-radius:8px;background:transparent;color:inherit;font:inherit;padding:6px 8px}
+.ts-popover input{width:100%;border:1px solid var(--ts-line);border-radius:7px;background:transparent;color:inherit;font:inherit;padding:5px 7px;font-size:12.5px}
+.ts-pop-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.ts-pop-item{display:flex;align-items:center;gap:7px;width:100%;text-align:left;appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;padding:6px 8px;border-radius:7px;cursor:pointer}
+.ts-pop-item:hover{background:var(--ts-fill2)}
+.ts-toast{position:sticky;bottom:12px;align-self:center;z-index:60;max-width:88%;padding:8px 16px;border-radius:10px;
+font-size:12.5px;font-weight:600;background:var(--ts-danger);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:ts-rise .16s ease}
+.ts-toast.ok{background:var(--ts-success)}
+.ts-qadd{background:var(--ts-fill);border-radius:12px}
+.ts-qadd-head{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;user-select:none;
+font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.ts-qadd-head:hover{background:var(--ts-fill2)}
+.ts-form{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;align-items:flex-end;border-top:1px solid var(--ts-sep)}
+.ts-field{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;opacity:.85;letter-spacing:.2px}
+.ts-field input,.ts-field select,.ts-field textarea{font:inherit;font-size:12.5px;padding:5px 7px;border-radius:7px;
+border:1px solid var(--ts-line);background:transparent;color:inherit;max-width:100%;transition:border-color .12s}
+.ts-field input:focus,.ts-field select:focus,.ts-field textarea:focus{border-color:var(--ts-accent)}
+.ts-err{color:var(--ts-danger);font-size:11px;font-weight:600;width:100%}
+.ts-chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ts-chips-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.55;font-weight:700}
+.ts-chip{appearance:none;border:1px solid var(--ts-line);background:transparent;color:inherit;border-radius:99px;
+font:inherit;font-size:10.5px;font-weight:600;padding:3px 9px;cursor:pointer;transition:background .12s,border-color .12s}
+.ts-chip:hover{background:var(--ts-fill2);border-color:color-mix(in srgb,currentColor 28%,transparent)}
+.ts-scrim{position:absolute;inset:0;z-index:50;background:rgba(8,8,12,.5);display:flex;justify-content:flex-end}
+.ts-scrim.center{justify-content:center}
+.ts-drawer{width:min(92%,340px);height:100%;overflow-y:auto;background:var(--dsw-specific-sidebar-fill,#18181f);
+border-left:1px solid var(--ts-line);padding:12px;display:flex;flex-direction:column;gap:10px;animation:ts-slide .16s ease}
+@keyframes ts-slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.ts-drawer-head{display:flex;align-items:center;justify-content:space-between}
+.ts-modal-card{width:min(88%,310px);margin-top:14vh;background:var(--dsw-alias-surface-primary,#1b1b23);
+color:var(--dsw-alias-text-primary,#e8e8ef);border:1px solid var(--ts-line);border-radius:12px;padding:14px;
+display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;animation:ts-rise .16s ease}
+.ts-modal-card textarea{border:1px solid var(--ts-line);border-radius:8px;background:transparent;color:inherit;font:inherit;padding:6px 8px;resize:vertical}
+.ts-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;appearance:none;transition:transform .1s}
+.ts-swatch:hover{transform:scale(1.12)}
+.ts-swatch.on{border-color:var(--dsw-alias-text-primary,#fff);box-shadow:0 0 0 2px var(--ts-accent)}
+.ts-checkrow{display:flex;gap:4px;flex-wrap:wrap}
+.ts-checkrow label{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border:1px solid var(--ts-line);border-radius:7px;padding:4px 7px;cursor:pointer;transition:background .12s}
+.ts-checkrow label:hover{background:var(--ts-fill)}
+.ts-perm{font-size:11.5px;opacity:.8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-qa-rows{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--ts-sep)}
+.ts-qa-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--ts-fill);border-radius:10px;padding:8px 9px}
+.ts-qa-row .ts-field{flex:1 1 100px}
+.ts-qa-row .ts-field.desc{flex:1 1 100%}
+.ts-qa-x{appearance:none;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;padding:4px 6px;border-radius:6px;align-self:flex-start;display:inline-flex;transition:background .12s,opacity .12s}
+.ts-qa-x:hover{opacity:1;background:color-mix(in srgb,var(--ts-danger) 18%,transparent);color:var(--ts-danger)}
+.ts-qa-sum{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;text-transform:none;letter-spacing:0;margin-left:auto}
+.ts-qa-foot{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;flex-wrap:wrap;border-top:1px solid var(--ts-sep)}
+.ts-panel :focus-visible{outline:2px solid var(--ts-accent);outline-offset:1px;border-radius:6px}
+.ts-vfooter{font-size:10px;opacity:.4;text-align:center;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.ts-vfooter kbd{font:inherit;font-size:9.5px;border:1px solid var(--ts-line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--ts-fill)}
+@media (prefers-reduced-motion:reduce){.ts-panel *,.ts-panel *::before,.ts-panel *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+`;
 
       function apiCall(path, opts) {
         opts = opts || {};
@@ -211,6 +258,56 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { document.body.removeChild(a); }, 0);
+      }
+
+      var RECENT_KEY = 'dsh-timesheet.recent';
+
+      function readRecent() {
+        try { var raw = window.localStorage.getItem(RECENT_KEY); return raw ? JSON.parse(raw) : null; }
+        catch (e) { return null; }
+      }
+      function writeRecent(p, tk) {
+        try { window.localStorage.setItem(RECENT_KEY, JSON.stringify({ projectId: p, taskId: tk })); }
+        catch (e) { /* storage disabled */ }
+      }
+      function nowHM() {
+        var d = new Date();
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+      function addMinToHM(hm, add) {
+        var a = /^(\d{2}):(\d{2})$/.exec(hm) || ['', '09', '00'];
+        var m = parseInt(a[1], 10) * 60 + parseInt(a[2], 10) + add;
+        if (m > 1439) m = 1439;
+        return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+      }
+      var ICON_PATHS = {
+        clock: ['M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0z M12 9v4l2.5 2.5 M9.5 2h5', 's'],
+        play: ['M8 5.2v13.6L19 12z', 'f'],
+        stop: ['M7.5 7.5h9v9h-9z', 'f'],
+        refresh: ['M20.5 12a8.5 8.5 0 1 1-2.5-6 M20.8 4.5v5h-5', 's'],
+        grid: ['M4.5 4.5h15v15h-15z M4.5 9.5h15 M9.5 4.5v15 M4.5 14.5h15', 's'],
+        sheet: ['M5 4.5h14v15H5z M5 9h14 M5 13.5h14 M10.5 4.5v15', 's'],
+        gear: ['M12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z M12 3v2.4 M12 18.6V21 M3 12h2.4 M18.6 12H21 M5.6 5.6l1.7 1.7 M16.7 16.7l1.7 1.7 M18.4 5.6l-1.7 1.7 M7.3 16.7l-1.7 1.7', 's'],
+        close: ['M6.5 6.5l11 11 M17.5 6.5l-11 11', 's'],
+        chevL: ['M14.5 6.5 9 12l5.5 5.5', 's'],
+        chevR: ['M9.5 6.5 15 12l-5.5 5.5', 's'],
+        chevD: ['M6.5 9.5 12 15l5.5-5.5', 's'],
+        chevU: ['M6.5 14.5 12 9l5.5 5.5', 's'],
+        plus: ['M12 5.5v13 M5.5 12h13', 's'],
+        pencil: ['M4.5 19.5l1-4L16 5l3 3-10.5 10.5-4 1z', 's'],
+        trash: ['M5 7h14 M9.5 7V4.5h5V7 M6.5 7l1 12.5h9l1-12.5 M10 10.5v6 M14 10.5v6', 's'],
+      };
+      function ico(name, size) {
+        var spec = ICON_PATHS[name] || ICON_PATHS.clock;
+        var s = size || 14;
+        var kids = spec[0].split(' M').map(function (d, i) {
+          return h('path', { key: i, d: (i === 0 ? d : 'M' + d) });
+        });
+        return h('svg', { width: s, height: s, viewBox: '0 0 24 24',
+          fill: spec[1] === 'f' ? 'currentColor' : 'none',
+          stroke: spec[1] === 'f' ? 'none' : 'currentColor',
+          strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+          'aria-hidden': 'true', focusable: 'false' }, kids);
       }
 
       var SWATCHES = ['#6128FF', '#3E63DD', '#30A46C', '#F5A524', '#E5484D', '#D6409F', '#9D57EC', '#64748B'];
@@ -365,21 +462,56 @@
             if (!state) return;
             if (projects.length === 0) { if (projectId !== null) setProjectId(null); return; }
             var cur = projects.find(function (p) { return p.id === projectId; });
-            if (!cur) setProjectId(projects[0].id);
+            if (cur) return;
+            var r = readRecent();
+            if (r && r.projectId && projects.some(function (p) { return p.id === r.projectId; })) {
+              setProjectId(r.projectId);
+            } else {
+              setProjectId(projects[0].id);
+            }
           }, [state && projects.length, projectId]);
           useEffect(function () {
             if (!state) return;
             var scoped = tasks.filter(function (x) { return x.projectId === projectId; });
             var cur = scoped.find(function (x) { return x.id === taskId; });
-            if (!cur) setTaskId(scoped.length > 0 ? scoped[0].id : null);
+            if (cur) return;
+            var r = readRecent();
+            if (r && r.taskId && r.projectId === projectId && scoped.some(function (x) { return x.id === r.taskId; })) {
+              setTaskId(r.taskId);
+            } else if (scoped.length > 0) {
+              setTaskId(scoped[0].id);
+            }
           }, [projectId, taskId, state && tasks.length]);
+
+          // ---- keyboard: Esc closes overlays, S starts/stops the timer ----
+          useEffect(function () {
+            function onKey(ev) {
+              if (ev.key === 'Escape') {
+                if (confirmStart) { setConfirmStart(null); return; }
+                if (stopOpen) { setStopOpen(false); return; }
+                if (csvMenu) { setCsvMenu(false); return; }
+                if (newTaskOpen) { setNewTaskOpen(false); return; }
+                if (settingsOpen) { setSettingsOpen(false); return; }
+                return;
+              }
+              var tag = (ev.target && ev.target.tagName) || '';
+              if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+              if (confirmStart || stopOpen || csvMenu || newTaskOpen || settingsOpen) return;
+              if (ev.key === 's' || ev.key === 'S') {
+                ev.preventDefault();
+                if (openSession) stopTimer(); else requestStart();
+              }
+            }
+            document.addEventListener('keydown', onKey);
+            return function () { document.removeEventListener('keydown', onKey); };
+          });
 
           // ---- start / stop ----
           function startTimer() {
             if (!projectId || !taskId) { showToast('Pick a project and a task first'); return; }
             setBusy(true);
             apiCall('/sessions/start', { method: 'POST', body: { projectId: projectId, taskId: taskId } })
-              .then(function () { setStopOpen(false); })
+              .then(function () { writeRecent(projectId, taskId); setStopOpen(false); })
               .catch(function (err) {
                 showToast(err.code === 'SESSION_OPEN'
                   ? (err.message + ' — ' + (err.guidance || 'stop the running timer first'))
@@ -432,54 +564,42 @@
             });
           }
 
-          function availabilityText() {
-            if (!settings || !range) return '';
-            if (period === 'day') {
-              if (!settings.dayMinutes) return '';
-              var pct = Math.round((totals.minutes * 100) / settings.dayMinutes);
-              return 'Availability ' + pct + '% of ' + fmtHM(settings.dayMinutes);
-            }
-            var denom = (range.workdayCount || 0) * settings.dayMinutes;
-            if (!denom) return '';
-            var p2 = Math.round((totals.minutes * 100) / denom);
-            return 'Availability ' + p2 + '% (' + range.workdayCount + ' workdays)';
-          }
-
           // ---- render sections ----
           function renderHeader() {
             return h('div', { className: 'ts-head' },
               h('div', { className: 'ts-brand' },
-                h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none',
-                  stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' },
-                  h('circle', { cx: 12, cy: 13, r: 8 }),
-                  h('path', { d: 'M12 9v4l2.5 2.5' }),
-                  h('path', { d: 'M9 2h6' })),
+                ico('clock', 15),
                 h('span', null, t('title'))),
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 4 } },
+              h('div', { className: 'ts-actions' },
+                h('button', { className: 'ts-iconbtn', type: 'button', title: 'Refresh', 'aria-label': 'Refresh',
+                  onClick: function () { setBusy(true); load.current().then(function () { setBusy(false); }); } },
+                  ico('refresh', 14)),
                 h('div', { className: 'ts-pop' },
                   h('button', { className: 'ts-iconbtn', type: 'button', title: 'Export CSV (pick project)',
-                    onClick: function () { setCsvMenu(!csvMenu); } }, 'CSV'),
-                  csvMenu ? h('div', { className: 'ts-popover', style: { width: 190 } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } }, 'Export ' + (range ? range.label : '') + ' as CSV'),
+                    'aria-label': 'Export CSV', onClick: function () { setCsvMenu(!csvMenu); } },
+                    ico('sheet', 14)),
+                  csvMenu ? h('div', { className: 'ts-popover', style: { width: 200 } },
+                    h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } },
+                      'Export ' + (range ? range.label : '') + ' as CSV'),
                     projects.map(function (p) {
-                      return h('button', { key: p.id, type: 'button', className: 'ts-iconbtn', style: { display: 'block', width: '100%', textAlign: 'left' },
+                      return h('button', { key: p.id, type: 'button', className: 'ts-pop-item',
                         onClick: function () {
                           setCsvMenu(false);
                           startDownload('/export.csv?projectId=' + encodeURIComponent(p.id) + '&period=' + period + '&ref=' + encodeURIComponent(ref));
                         } },
-                        h('span', null, h('span', { className: 'ts-dot-color', style: { background: p.color } }), p.name));
+                        h('span', { className: 'ts-dot-color', style: { background: p.color } }), p.name);
                     })) : null),
                 h('button', { className: 'ts-iconbtn', type: 'button', title: 'Export XLSX (all projects + Summary)',
-                  onClick: function () { startDownload('/export.xlsx?period=' + period + '&ref=' + encodeURIComponent(ref)); } }, 'XLSX'),
-                h('button', { className: 'ts-gear', title: 'Settings & managers', type: 'button',
+                  'aria-label': 'Export XLSX',
+                  onClick: function () { startDownload('/export.xlsx?period=' + period + '&ref=' + encodeURIComponent(ref)); } },
+                  ico('grid', 14)),
+                h('button', { className: 'ts-iconbtn', type: 'button', title: 'Settings & managers',
+                  'aria-label': 'Settings',
                   onClick: function () {
                     setSettingsForm(state ? JSON.parse(JSON.stringify(state.settings)) : null);
                     setSettingsOpen(true);
                   } },
-                  h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none',
-                    stroke: 'currentColor', strokeWidth: 2 },
-                    h('circle', { cx: 12, cy: 12, r: 3.2 }),
-                    h('path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1' })))))
+                  ico('gear', 15))));
           }
 
           function requestStart() {
@@ -519,66 +639,62 @@
               .then(function () { setBusy(false); load.current(); });
           }
 
-          function renderTimerStrip() {
-            var runningRow = null;
+          function renderHero() {
+            var rows = [];
             if (openSession) {
               var sp = projects.find(function (p) { return p.id === openSession.projectId; });
               var st = tasks.find(function (x) { return x.id === openSession.taskId; });
               var elapsedMs = (Date.now() + cache.skewMs) - Date.parse(openSession.start);
-              runningRow = h('div', { className: 'ts-running-ctx' },
+              rows.push(h('div', { key: 'run', className: 'ts-running-ctx' },
                 h('span', { className: 'ts-dot' }),
-                h('span', { className: 'ts-ctx-label' }, sp ? sp.name : '—'),
+                h('span', { className: 'ts-ctx-label' },
+                  sp ? h('span', { className: 'ts-dot-color', style: { background: sp.color, marginRight: 0 } }) : null,
+                  h('span', null, sp ? sp.name : '\u2014')),
                 st ? h('span', { className: 'ts-ctx-task' }, st.title) : null,
-                h('span', { className: 'ts-ctx-task' }, hhmmOf(openSession.start) + ' →'),
+                h('span', { className: 'ts-ctx-from' }, hhmmOf(openSession.start) + ' \u2192'),
                 h('span', { style: { flex: '1 1 auto' } }),
                 h('span', { className: 'ts-elapsed' }, fmtElapsed(elapsedMs)),
                 h('div', { className: 'ts-pop' },
                   h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
-                    onClick: function () { setStopOpen(!stopOpen); } }, 'Stop'),
+                    onClick: function () { setStopOpen(!stopOpen); } }, ico('stop', 11), 'Stop'),
                   stopOpen ? h('div', { className: 'ts-popover' },
-                    h('div', { style: { fontSize: '12px', fontWeight: 700, marginBottom: 6 } }, 'Note (optional)'),
-                    h('textarea', { value: note, placeholder: 'What did you do on this?',
+                    h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } }, 'Note (optional)'),
+                    h('textarea', { placeholder: 'What did you do on this?', value: note,
                       onChange: function (e) { setNote(e.target.value); } }),
                     h('div', { className: 'ts-pop-actions' },
                       h('button', { className: 'ts-btn ghost', type: 'button',
                         onClick: function () { setStopOpen(false); setNote(''); } }, 'Cancel'),
                       h('button', { className: 'ts-btn stop', type: 'button', disabled: busy,
-                        onClick: stopTimer }, 'Stop timer'))) : null));
+                        onClick: stopTimer }, 'Stop timer'))) : null)));
             }
-            var pickerRow = h('div', { className: 'ts-running-ctx' },
-              h('select', { className: 'ts-select', value: projectId || '',
-                onChange: function (e) { setProjectId(e.target.value); } },
-                h('option', { value: '' }, projects.length ? 'Project…' : 'No projects yet'),
-                projects.map(function (p) {
-                  return h('option', { key: p.id, value: p.id }, p.name);
-                })),
-              h('select', { className: 'ts-select', value: taskId || '',
-                onChange: function (e) { setTaskId(e.target.value); } },
-                h('option', { value: '' }, 'Task…'),
+            rows.push(h('div', { key: 'pick', className: 'ts-picker' },
+              h('select', { className: 'ts-select', value: projectId || '', 'aria-label': 'Project',
+                onChange: function (e) { setProjectId(e.target.value); writeRecent(e.target.value, ''); } },
+                h('option', { value: '' }, projects.length ? 'Project\u2026' : 'No projects yet'),
+                projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); })),
+              h('select', { className: 'ts-select', value: taskId || '', 'aria-label': 'Task',
+                onChange: function (e) { setTaskId(e.target.value); writeRecent(projectId, e.target.value); } },
+                h('option', { value: '' }, 'Task\u2026'),
                 tasks.filter(function (x) { return x.projectId === projectId; }).map(function (x) {
                   return h('option', { key: x.id, value: x.id }, x.title);
                 })),
-              projectId ? h('button', { className: 'ts-iconbtn', type: 'button', title: 'New task in this project',
-                onClick: function () { setNewTaskOpen(!newTaskOpen); } }, '＋') : null,
+              projectId ? h('button', { className: 'ts-iconbtn', type: 'button', title: 'New task in this project', 'aria-label': 'New task',
+                onClick: function () { setNewTaskOpen(!newTaskOpen); } }, ico('plus', 14)) : null,
               h('div', { className: 'ts-pop' },
-                h('button', { className: 'ts-btn', type: 'button', disabled: busy || !projectId || !taskId,
-                  onClick: requestStart }, '▶ Start'),
+                h('button', { className: 'ts-btn start', type: 'button', disabled: busy || !projectId || !taskId,
+                  onClick: requestStart, title: 'Start timer (S)' }, ico('play', 12), 'Start'),
                 newTaskOpen ? h('div', { className: 'ts-popover', style: { width: 230 } },
                   h('div', { style: { fontSize: '11px', fontWeight: 700, marginBottom: 6 } }, 'New task'),
-                  h('input', { style: { width: '100%', marginBottom: 6, padding: '5px 7px', borderRadius: 7,
-                    border: '1px solid var(--dsw-alias-border-primary,#33333f)', background: '#15151b', color: 'inherit', font: 'inherit' },
-                    placeholder: 'Title', value: nt.title,
+                  h('input', { placeholder: 'Title', value: nt.title,
                     onChange: function (e) { setNt({ title: e.target.value, description: nt.description }); } }),
-                  h('textarea', { style: { width: '100%', minHeight: 48, padding: '5px 7px', borderRadius: 7,
-                    border: '1px solid var(--dsw-alias-border-primary,#33333f)', background: '#15151b', color: 'inherit', font: 'inherit' },
-                    placeholder: 'Description (optional)', value: nt.description,
+                  h('textarea', { style: { marginTop: 6 }, placeholder: 'Description (optional)', value: nt.description,
                     onChange: function (e) { setNt({ title: nt.title, description: e.target.value }); } }),
                   h('div', { className: 'ts-pop-actions' },
                     h('button', { className: 'ts-btn ghost', type: 'button',
                       onClick: function () { setNewTaskOpen(false); setNt({ title: '', description: '' }); } }, 'Cancel'),
                     h('button', { className: 'ts-btn', type: 'button', disabled: busy,
-                      onClick: createTaskFromStrip }, 'Create'))) : null));
-            return h('div', { className: openSession ? 'ts-strip running' : 'ts-strip' }, runningRow, pickerRow);
+                      onClick: createTaskFromStrip }, 'Create'))) : null)));
+            return h('div', { className: openSession ? 'ts-hero running' : 'ts-hero' }, rows);
           }
 
           function qaPrefillDate() {
@@ -672,22 +788,41 @@
               if (failMsg) showToast(failMsg, false);
               else showToast('Logged ' + String(bodies.length) + ' session' + (bodies.length === 1 ? '' : 's') + ' on ' + qa.date, true);
               setQa({ date: qa.date, rows: [qaBaseRow(bodies.length ? bodies[0].projectId : '')] });
-              setQaOpen(false);
               setBusy(false);
               load.current();
             });
+          }
+          function qaPreset(mins) {
+            var i = qa.rows.length - 1;
+            var r = qa.rows[i];
+            var start = r.start || nowHM();
+            var end = addMinToHM(start, mins);
+            var rows = qa.rows.map(function (x, xi) {
+              if (xi !== i) return x;
+              var nr = Object.assign({}, x); nr.start = start; nr.end = end; return nr;
+            });
+            setQa({ date: qa.date, rows: rows });
+            setQaErr('');
           }
           function renderQuickAdd() {
             var rows = qa.rows;
             return h('div', { className: 'ts-qadd' },
               h('div', { className: 'ts-qadd-head', onClick: qaToggle },
-                h('span', null, '\uFF0B Add session(s) for a day'),
-                h('span', null, qaOpen ? '\u25BE' : '\u25B8')),
-              qaOpen ? h('div', { className: 'ts-form', style: { paddingBottom: 0 } },
+                h('span', null, 'Add session(s) for a day'),
+                qaOpen ? h('span', { className: 'ts-qa-sum' },
+                  rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' \u00B7 ' + fmtHM(qaRowMinutes())) : null,
+                h('span', { style: qaOpen ? {} : { marginLeft: 'auto' } }, ico(qaOpen ? 'chevU' : 'chevD', 13))),
+              qaOpen ? h('div', { className: 'ts-form' },
                 h('label', { className: 'ts-field' }, 'Date',
                   h('input', { type: 'date', value: qa.date, onChange: function (e) { qaSetDate(e.target.value); } })),
-                h('span', { className: 'ts-qa-sum' },
-                  String(rows.length) + ' row' + (rows.length === 1 ? '' : 's') + ' \u00B7 total ' + fmtHM(qaRowMinutes()))) : null,
+                h('div', { className: 'ts-chips' },
+                  h('span', { className: 'ts-chips-label' }, 'End'),
+                  h('button', { type: 'button', className: 'ts-chip',
+                    onClick: function () { qaSetRow(rows.length - 1, 'start', nowHM()); } }, 'Start: now'),
+                  [15, 30, 60, 120].map(function (mins) {
+                    return h('button', { key: mins, type: 'button', className: 'ts-chip',
+                      onClick: function () { qaPreset(mins); } }, mins < 60 ? mins + 'm' : (mins / 60) + 'h');
+                  }))) : null,
               qaOpen ? h('div', { className: 'ts-qa-rows' },
                 rows.map(function (r, i) {
                   var scoped = tasks.filter(function (x) { return x.projectId === r.projectId; });
@@ -707,44 +842,60 @@
                     h('label', { className: 'ts-field desc' }, 'Description',
                       h('input', { type: 'text', value: r.description, placeholder: 'What was done (optional)',
                         onChange: function (e) { qaSetRow(i, 'description', e.target.value); } })),
-                    rows.length > 1 ? h('button', { className: 'ts-qa-x', type: 'button', title: 'Remove row',
-                      onClick: function () { qaRemoveRow(i); } }, '\u2715') : null);
+                    rows.length > 1 ? h('button', { className: 'ts-qa-x', type: 'button', title: 'Remove row', 'aria-label': 'Remove row',
+                      onClick: function () { qaRemoveRow(i); } }, ico('close', 12)) : null);
                 }),
                 qaErr ? h('div', { className: 'ts-err' }, qaErr) : null) : null,
               qaOpen ? h('div', { className: 'ts-qa-foot' },
-                h('button', { className: 'ts-btn ghost', type: 'button', onClick: qaAddRow }, '\uFF0B Row'),
+                h('button', { className: 'ts-btn ghost', type: 'button', onClick: qaAddRow }, ico('plus', 12), 'Row'),
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 8 } },
                   h('button', { className: 'ts-btn ghost', type: 'button',
-                    onClick: function () { setQaOpen(false); setQaErr(''); } }, 'Cancel'),
+                    onClick: function () { setQaOpen(false); setQaErr(''); } }, 'Close'),
                   h('button', { className: 'ts-btn', type: 'button', disabled: busy,
                     onClick: submitQuickAdd }, 'Save'))) : null);
           }
 
-          function renderViewBar() {
-            return h('div', { className: 'ts-seg' }, VIEWS.map(function (v) {
-              return h('button', { key: v.id, type: 'button', className: view === v.id ? 'on' : '',
-                onClick: function () { setView(v.id); setExpandedTask(null); } }, v.label);
-            }));
-          }
-
-          function renderPeriodBar() {
-            return h('div', { className: 'ts-period' },
-              h('div', { className: 'ts-seg' }, PERIODS.map(function (p) {
+          function renderToolbar() {
+            return h('div', { className: 'ts-toolbar' },
+              h('div', { className: 'ts-seg view' }, VIEWS.map(function (v) {
+                return h('button', { key: v.id, type: 'button', className: view === v.id ? 'on' : '',
+                  onClick: function () { setView(v.id); setExpandedTask(null); } }, v.label);
+              })),
+              h('div', { className: 'ts-seg period' }, PERIODS.map(function (p) {
                 return h('button', { key: p.id, type: 'button', className: period === p.id ? 'on' : '',
                   onClick: function () { setPeriod(p.id); setRef(todayRefLocal()); } }, p.label);
               })),
               h('div', { className: 'ts-nav' },
-                h('button', { type: 'button', title: 'Previous',
-                  onClick: function () { if (range) setRef(range.prevRef); } }, '‹'),
-                h('span', { className: 'ts-range-label' }, range ? range.label : '…'),
-                h('button', { type: 'button', title: 'Next',
-                  onClick: function () { if (range) setRef(range.nextRef); } }, '›')));
+                h('button', { type: 'button', title: 'Previous', 'aria-label': 'Previous period',
+                  onClick: function () { if (range) setRef(range.prevRef); } }, ico('chevL', 13)),
+                h('span', { className: 'ts-range-label' }, range ? range.label : '\u2026'),
+                h('button', { type: 'button', title: 'Next', 'aria-label': 'Next period',
+                  onClick: function () { if (range) setRef(range.nextRef); } }, ico('chevR', 13))));
           }
 
-          function totalsBar() {
-            return h('div', { className: 'ts-totals' },
-              h('span', null, 'Total ', fmtHM(totals.minutes), ' · ', totals.count, ' session', totals.count === 1 ? '' : 's'),
-              availabilityText() ? h('span', { className: 'ts-avail' }, availabilityText()) : null);
+          function renderSkeleton() {
+            return h('div', { className: 'ts-skel' }, h('i'), h('i'), h('i'), h('i'));
+          }
+
+          function renderMetrics() {
+            var budget = 0;
+            if (settings && range) {
+              budget = period === 'day' ? (settings.dayMinutes || 0)
+                : (range.workdayCount || 0) * (settings.dayMinutes || 0);
+            }
+            var pct = budget > 0 ? Math.round((totals.minutes * 100) / budget) : 0;
+            return h('div', { className: 'ts-metrics' },
+              h('div', { className: 'ts-metrics-row' },
+                h('span', { className: 'ts-metric-big' }, fmtHM(totals.minutes)),
+                h('span', { className: 'ts-metric-sub' },
+                  totals.count + ' session' + (totals.count === 1 ? '' : 's') + ' in ' + (range ? range.label : '')),
+                budget > 0 ? h('span', { className: 'ts-metric-avail' }, pct + '%') : null),
+              budget > 0 ? h('div', { className: 'ts-bar' },
+                h('div', { className: 'ts-bar-fill' + (pct > 100 ? ' over' : ''),
+                  style: { width: Math.min(pct, 100) + '%' } })) : null,
+              budget > 0 ? h('div', { className: 'ts-cap' },
+                h('span', null, 'of ' + fmtHM(budget) + ' budget'),
+                h('span', null, 'avail ' + pct + '%')) : null);
           }
 
           function renderProjectsView() {
@@ -753,8 +904,7 @@
               return h('div', { className: 'ts-empty' }, 'No projects yet — create one (gear menu) and start logging.');
             }
             return h('div', { className: 'ts-area' },
-              totalsBar(),
-              h('table', { className: 'ts-table' },
+                            h('table', { className: 'ts-table' },
                 h('thead', null, h('tr', null,
                   h('th', null, 'Project'), h('th', { className: 'ts-num' }, 'Sessions'),
                   h('th', { className: 'ts-num' }, 'Total'), h('th', { className: 'ts-num' }, 'Avail.'))),
@@ -783,8 +933,7 @@
                   value: projectId || '', onChange: function (e) { setProjectId(e.target.value); setExpandedTask(null); } },
                   projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
               h('div', { className: 'ts-area' },
-                totalsBar(),
-                rows.length === 0
+                                rows.length === 0
                   ? h('div', { className: 'ts-empty' }, 'No tasks for this project — add one (gear menu).')
                   : h('table', { className: 'ts-table' },
                       h('thead', null, h('tr', null,
@@ -871,9 +1020,9 @@
                   h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
                     onClick: function () { setEditing(editing && editing.id === s.id ? null : s.id ? (function () {
                       return { id: s.id, projectId: s.projectId, taskId: s.taskId, date: s.date, start: hhmmOf(s.start), end: hhmmOf(s.end), note: s.note || '', error: '' };
-                    })() : null); } }, '✎'),
+                    })() : null); } }, ico('pencil', 13)),
                   h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
-                    onClick: function () { deleteSessionRow(s); } }, '🗑')))];
+                    onClick: function () { deleteSessionRow(s); } }, ico('trash', 13))))];
               if (editing && editing.id === s.id) {
                 out = [out, h('tr', { key: s.id + '/edit' },
                   h('td', { colSpan: 7, style: { padding: 0 } },
@@ -904,8 +1053,7 @@
               return out;
             });
             return h('div', { className: 'ts-area' },
-              totalsBar(),
-              closed.length === 0
+                            closed.length === 0
                 ? h('div', { className: 'ts-empty' }, 'No sessions in this period.')
                 : h('table', { className: 'ts-table' },
                     h('thead', null, h('tr', null,
@@ -1031,9 +1179,9 @@
                       h('td', { className: 'ts-num' }, p.availabilityPct),
                       h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
                         h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
-                          onClick: function () { setEditProject({ id: p.id, name: p.name, color: p.color, claim: p.claim, availabilityPct: String(p.availabilityPct) }); setNpForm(null); } }, '✎'),
+                          onClick: function () { setEditProject({ id: p.id, name: p.name, color: p.color, claim: p.claim, availabilityPct: String(p.availabilityPct) }); setNpForm(null); } }, ico('pencil', 13)),
                         h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
-                          onClick: function () { deleteProjectConfirm(p); } }, '🗑')));
+                          onClick: function () { deleteProjectConfirm(p); } }, ico('trash', 13))));
                   })))),
               editProject ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
                 h('div', { style: { width: '100%', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' } }, 'Edit project'),
@@ -1117,9 +1265,9 @@
                           x.description ? h('div', { className: 'ts-muted' }, x.description) : null),
                         h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
                           h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit',
-                            onClick: function () { setEditTask({ id: x.id, title: x.title, description: x.description || '' }); setNtmForm(null); } }, '✎'),
+                            onClick: function () { setEditTask({ id: x.id, title: x.title, description: x.description || '' }); setNtmForm(null); } }, ico('pencil', 13)),
                           h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete',
-                            onClick: function () { deleteTaskConfirm(x); } }, '🗑')));
+                            onClick: function () { deleteTaskConfirm(x); } }, ico('trash', 13))));
                     }))));
               }),
               editTask ? h('div', { className: 'ts-form', style: { border: '1px solid var(--dsw-alias-border-primary,#33333f)', borderRadius: 10 } },
@@ -1153,7 +1301,7 @@
               h('div', { className: 'ts-drawer', onClick: function (e) { e.stopPropagation(); } },
                 h('div', { className: 'ts-drawer-head' },
                   h('h3', null, 'Settings'),
-                  h('button', { className: 'ts-iconbtn', type: 'button', onClick: function () { setSettingsOpen(false); } }, '✕')),
+                  h('button', { className: 'ts-iconbtn', type: 'button', onClick: function () { setSettingsOpen(false); } }, ico('close', 13))),
                 h('div', { className: 'ts-seg' }, tabs.map(function (tb) {
                   return h('button', { key: tb.id, type: 'button', className: drawerTab === tb.id ? 'on' : '',
                     onClick: function () { setDrawerTab(tb.id); } }, tb.label);
@@ -1181,21 +1329,23 @@
 
           return h('div', { className: 'ts-panel' },
             h('style', null, CSS),
-            toast ? h('div', { className: 'ts-toast' + (toastOk ? ' ok' : '') }, toast) : null,
-            renderHeader(),
-            state ? renderTimerStrip() : h('div', { className: 'ts-loading' }, 'Loading…'),
-            renderViewBar(),
-            renderPeriodBar(),
+            h('div', { className: 'ts-top' },
+              renderHeader(),
+              state ? renderHero() : h('div', { className: 'ts-skel' }, h('i')),
+              renderToolbar()),
             renderQuickAdd(),
-            !state || !sessionsData
-              ? h('div', { className: 'ts-loading' }, 'Loading…')
-              : view === 'projects' ? renderProjectsView()
-              : view === 'tasks' ? renderTasksView()
-              : renderDurationView(),
+            sessionsData ? renderMetrics() : null,
+            (state && sessionsData)
+              ? (view === 'projects' ? renderProjectsView()
+                : view === 'tasks' ? renderTasksView()
+                : renderDurationView())
+              : renderSkeleton(),
             settingsOpen ? renderDrawer() : null,
             renderConfirmModal(),
-            h('div', { style: { fontSize: '10.5px', opacity: .45, textAlign: 'center' } },
-              'dsh-timesheet v0.1.0'));
+            h('div', { className: 'ts-vfooter' },
+              h('span', null, 'dsh-timesheet v0.1.0'),
+              h('span', null, h('kbd', null, 'S'), ' start/stop \u00B7 ', h('kbd', null, 'Esc'), ' close')),
+            toast ? h('div', { className: 'ts-toast' + (toastOk ? ' ok' : '') }, toast) : null);
         }
 
         disposals.push(ctx.effect(function () {
