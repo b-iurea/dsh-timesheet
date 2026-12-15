@@ -12,7 +12,7 @@
   "bugs": { "url": "https://github.com/b-iurea/dsh-timesheet/issues" },
   "scripts": {
     "check": "node --check index.js && node --check client.js",
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "description": "One-screen timesheet: live timer + manual entries, Projects/Tasks/Duration views, Day/Week/Month filter, CSV+XLSX export, browser reminders.",
   "dependencies": { "fflate": "^4.8.2" },
