@@ -38,6 +38,8 @@
       var API = '/api/timesheet';
       var POLL_MS = 5000;
       var TICK_MS = 1000;
+      var SCHED_MS = 60000;
+      var NOTIF_KEY = 'ts.notif.lastFired';
 
       var VIEWS = [
         { id: 'projects', label: 'Projects' },
@@ -167,6 +169,8 @@
         });
       }
 
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
       function fmtHM(min) {
         min = Math.max(0, Math.round(min || 0));
         var hh = Math.floor(min / 60), mm = min % 60;
@@ -182,8 +186,7 @@
 
       function todayRefLocal() {
         var d = new Date();
-        var p = function (n) { return (n < 10 ? '0' : '') + n; };
-        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
       }
 
       function hhmmOf(iso) {
@@ -290,6 +293,59 @@
             var iv = setInterval(function () { setSecond(function (n) { return n + 1; }); }, TICK_MS);
             return function () { clearInterval(iv); };
           }, [openSession && openSession.id]);
+
+          // ---- reminder scheduler (Task 9): 60 s tick while mounted ----
+          function fireNotification(mode, todayData) {
+            var st = cache.state;
+            if (!st) return;
+            var settings = st.settings;
+            var now = new Date();
+            var hm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+            if (settings.workDays.indexOf(now.getDay()) < 0) return;
+            if (hm < settings.workStart || hm > settings.workEnd) return;
+            if (mode === 'idle' && !settings.autoNotifyDaily) return;
+            if (mode === 'running' && !settings.notifyOnOpen) return;
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            var last = null;
+            try { last = JSON.parse(localStorage.getItem(NOTIF_KEY) || 'null'); } catch (e) { last = null; }
+            if (last && last.mode === mode && last.at &&
+                (now.getTime() - Date.parse(last.at)) < settings.reminderIntervalMin * 60000) return;
+            var title = 'dsh-timesheet';
+            var body;
+            if (mode === 'running' && st.openSession) {
+              var sp = st.projects.find(function (x) { return x.id === st.openSession.projectId; });
+              var tk = st.tasks.find(function (x) { return x.id === st.openSession.taskId; });
+              var elapsedMin = Math.max(0, Math.round((Date.now() + cache.skewMs - Date.parse(st.openSession.start)) / 60000));
+              var doneMin = todayData ? todayData.totals.minutes : 0;
+              body = 'In progress: ' + (sp ? sp.name : '—') + '/' + (tk ? tk.title : '—') +
+                ' · ' + fmtHM(elapsedMin) + ' · ' + doneMin + ' of ' + settings.dayMinutes + ' min today';
+            } else {
+              body = 'Start a task? — or log what you just finished.';
+            }
+            try {
+              var n = new Notification(title, { body: body, tag: 'dsh-timesheet-' + mode });
+              n.onclick = function () { window.focus(); };
+              localStorage.setItem(NOTIF_KEY, JSON.stringify({ mode: mode, at: now.toISOString() }));
+            } catch (e) { /* Notification constructor can throw on some embedders */ }
+          }
+          useEffect(function () {
+            var iv = setInterval(function () {
+              if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+              var st = cache.state;
+              if (!st) return;
+              var mode = st.openSession ? 'running' : 'idle';
+              if (mode === 'idle' && !st.settings.autoNotifyDaily) return;
+              if (mode === 'running' && !st.settings.notifyOnOpen) return;
+              if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+              apiCall('/sessions?period=day&ref=' + encodeURIComponent(todayRefLocal()))
+                .then(function (data) {
+                  if (mode === 'idle' && data.totals.count > 0 && !st.openSession) return; // day already logged
+                  fireNotification(mode, data);
+                })
+                .catch(function () { /* scheduler is best-effort */ });
+            }, SCHED_MS);
+            return function () { clearInterval(iv); };
+          }, []);
 
           // ---- keep a sensible project/task selection for the timer strip ----
           var projects = state ? state.projects : [];
@@ -836,6 +892,9 @@
                   ? h('button', { className: 'ts-btn ghost', type: 'button', onClick: requestNotificationPermission }, 'Grant')
                   : null,
                 h('button', { className: 'ts-btn ghost', type: 'button', onClick: sendTestNotification }, 'Send test')),
+              notificationPermission() === 'denied'
+                ? h('div', { className: 'ts-err' }, 'Notifications blocked — enable them in the browser site settings, then reload.')
+                : null,
               h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
                 h('button', { className: 'ts-btn', type: 'button', disabled: busy, onClick: saveSettings }, 'Save settings')));
           }
