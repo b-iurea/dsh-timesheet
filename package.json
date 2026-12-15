@@ -11,7 +11,7 @@
   "homepage": "https://github.com/b-iurea/dsh-timesheet#readme",
   "bugs": { "url": "https://github.com/b-iurea/dsh-timesheet/issues" },
   "scripts": {
-    "check": "node --check index.js && node --check client.js",
+    "check": "node --check index.js && node --check client.js && node --check lib/store.js && node --check lib/model.js && node --check lib/period.js && node --check lib/export.js && node --check lib/api.js",
     "test": "node --test"
   },
   "description": "One-screen timesheet: live timer + manual entries, Projects/Tasks/Duration views, Day/Week/Month filter, CSV+XLSX export, browser reminders.",
