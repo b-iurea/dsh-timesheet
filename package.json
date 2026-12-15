@@ -2,35 +2,52 @@
   "name": "dsh-timesheet",
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/b-iurea/dsh-timesheet.git"
   },
   "homepage": "https://github.com/b-iurea/dsh-timesheet#readme",
-  "bugs": { "url": "https://github.com/b-iurea/dsh-timesheet/issues" },
+  "bugs": {
+    "url": "https://github.com/b-iurea/dsh-timesheet/issues"
+  },
   "scripts": {
     "check": "node --check index.js && node --check client.js && node --check lib/store.js && node --check lib/model.js && node --check lib/period.js && node --check lib/export.js && node --check lib/api.js",
     "test": "node --test"
   },
   "description": "One-screen timesheet: live timer + manual entries, Projects/Tasks/Duration views, Day/Week/Month filter, CSV+XLSX export, browser reminders.",
-  "dependencies": { "fflate": "^0.8.2" },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "lib/*.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"],
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-sidebar-right",
-        "@deepseek-ai/dsh-client-locale"
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-slots"
       ]
     }
   }

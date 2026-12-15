@@ -213,6 +213,9 @@
 
       exports.apply = function (ctx) {
         var t = ctx.locale.bind(NS);
+        // cordis EntryFiber consumes apply()'s return as the disposer set — it
+        // must be an iterable (undefined fails activation), so collect the effects.
+        var disposals = [];
 
         // Shared live state so the poll and the mounted panel agree (same
         // pattern as doc-workflow: timer keeps it fresh, panel reads it).
@@ -1108,11 +1111,13 @@
               'dsh-timesheet v0.1.0'));
         }
 
-        ctx.effect(function () {
-          return ctx.locale.register(NS, COPY);
-        }, 'timesheet.locale');
+        disposals.push(ctx.effect(function () {
+          // LocaleRuntime.register(ns, localeOrDicts, dict): an object 2nd arg is
+          // read as a {locale: dict} map, so the flat COPY nests under 'en'.
+          return ctx.locale.register(NS, { en: COPY });
+        }, 'timesheet.locale'));
 
-        ctx.effect(function () {
+        disposals.push(ctx.effect(function () {
           return ctx.sidebarRightTabs.register({
             id: TAB_ID,
             kind: TAB_KIND,
@@ -1125,9 +1130,9 @@
               description: function () { return t('guide.desc'); },
             }],
           });
-        }, 'timesheet.type');
+        }, 'timesheet.type'));
 
-        ctx.effect(function () {
+        disposals.push(ctx.effect(function () {
           return ctx.slots.inject('sidebar.right.pane.tab', function () {
             return ctx.slots.register({
               name: 'sidebar.right.pane.tab',
@@ -1136,7 +1141,9 @@
               inject: function () { return {}; },
             }, TimesheetBody);
           });
-        }, 'timesheet.body');
+        }, 'timesheet.body'));
+
+        return disposals;
       };
       return exports;
     },
