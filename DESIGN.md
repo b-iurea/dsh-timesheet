@@ -243,3 +243,14 @@ Sections, top → bottom (sketch approved by owner):
   reload, export downloads).
 - Release per workspace AGENTS.md, full sequence in §5 (branch + PR → human merge → tag
   `v0.1.0` + GitHub Release → npm publish). CI workflow copied from dsh-doc-workflow.
+
+## Addendum (2026-12-15) — retro-fill UX (multi-row day entry)
+
+User requirement (grilling session, v0.1.0): logging on **past days** must be easy, not only possible.
+- Manual entry becomes a **multi-row form** for one date: the shared `Date` field prefills from the day
+  currently displayed in Day view (falls back to today in Week/Month).
+- `＋ Row` appends a row inheriting the previous row's project and end time (sequential blocks).
+- `Save` POSTs rows sequentially; a server rejection reports the failing row (`… (row N)`); success toast
+  reports the count and the date; the form closes and the current period refreshes.
+- Single-session entry remains the 1-row degenerate case. Same-day rule per row (end > start, no midnight
+  crossing) — client mirrors the API's INVALID_RANGE message.

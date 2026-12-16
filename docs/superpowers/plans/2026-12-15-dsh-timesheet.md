@@ -14,7 +14,7 @@
 
 - npm package name `dsh-timesheet`, version **`0.1.0`**, `"type": "module"`, `"engines": { "node": ">=20" }`, license MIT (same as `dsh-doc-workflow`).
 - Bundle shape (copy `../doc-workflow-plugin/package.json:27-38`): `dsh.bundle.patch = "./cordis.patch.yml"`, `dsh.client = { platform: "web", immediately: true, inject: ["@deepseek-ai/dsh-client-ui-sidebar-right", "@deepseek-ai/dsh-client-locale"] }`, `exports` for `.`/`./client`/`./locale/*.json`/`./icon`.
-- Zero heavy deps; the only dependency is `fflate@^4.8.2`; xlsx written as minimal SpreadsheetML (inline strings), CSV as stdlib strings (UTF-8 **BOM**, **comma** separator, CRLF, RFC-4180 quoting).
+- Zero heavy deps; the only dependency is `fflate@^0.8.2`; xlsx written as minimal SpreadsheetML (inline strings), CSV as stdlib strings (UTF-8 **BOM**, **comma** separator, CRLF, RFC-4180 quoting).
 - UI language: **English**, single locale `locale/en.json`.
 - Store: `~/.dsh/timesheet/timesheet.json`, `version: 1`, atomic write (tmp + rename); host is the only writer.
 - API base path: `/api/timesheet`; register via **lazy** `ctx.inject(['webServer'], host => host.effect(() => …register…, () => …))` — never put `webServer` in a static `export const inject` (KB pattern, mirrors doc-workflow).
@@ -89,7 +89,7 @@ Store schema v1 — **exactly** as DESIGN.md §7, plus derived `date: "YYYY-MM-D
 - Consumes: nothing (first task). Reference reads: `../doc-workflow-plugin/{package.json,cordis.patch.yml,.github/workflows/ci.yml,icon.svg}` and its `index.js:2352-2361` route-registration block.
 
 - [ ] **Step 1:** Read `../doc-workflow-plugin/package.json`, `cordis.patch.yml`, `.github/workflows/` and the lazy-webServer registration in its `index.js`; copy the shapes (names/urls updated to `dsh-timesheet` / `b-iurea/dsh-timesheet`).
-- [ ] **Step 2:** Write the scaffold files. `package.json`: name `dsh-timesheet`, version `0.1.0`, `dependencies: {"fflate":"^4.8.2"}`, `files: ["index.js","client.js","lib/*.js","cordis.patch.yml","locale/*.json","icon.svg","README.md"]`, `exports` per constraints. `icon.svg`: simple stopwatch-style path (single accent color, sibling style). `README.md`: what it is + dev install (`link:` profile dependency per doc-workflow README) + feature summary.
+- [ ] **Step 2:** Write the scaffold files. `package.json`: name `dsh-timesheet`, version `0.1.0`, `dependencies: {"fflate":"^0.8.2"}`, `files: ["index.js","client.js","lib/*.js","cordis.patch.yml","locale/*.json","icon.svg","README.md"]`, `exports` per constraints. `icon.svg`: simple stopwatch-style path (single accent color, sibling style). `README.md`: what it is + dev install (`link:` profile dependency per doc-workflow README) + feature summary.
 - [ ] **Step 3:** Run `npm run check` → exit 0.
 - [ ] **Step 4:** `git init -b main && git add -A && git commit -m "chore: scaffold dsh-timesheet bundle"`.
 - [ ] **Step 5:** Create the public repo and push bootstrap `main`: `gh repo create b-iurea/dsh-timesheet --public --source . --push` (approval-gated). Verify: `gh repo view b-iurea/dsh-timesheet --json name,visibility`.
