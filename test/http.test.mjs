@@ -114,6 +114,7 @@ test('POST /sessions manual with explicit range → listed; invalid JSON body �
 
 test('GET export.csv → BOM + Content-Disposition; export.xlsx → PK bytes', async () => {
   const { server } = await fixture()
+  try {
   await fetch(url(server, '/api/timesheet/sessions'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -124,14 +125,16 @@ test('GET export.csv → BOM + Content-Disposition; export.xlsx → PK bytes', a
   assert.match(csv.headers.get('content-type'), /text\/csv/)
   assert.match(csv.headers.get('content-disposition'), /filename="timesheet_Alpha_Site_2026-12\.csv"/)
   // fetch's UTF-8 decoder strips the BOM; assert the header row survives.
-  assert.match(await csv.text(), /^Claim,Task,Description,Date,Start,End,Duration_min/)
+  assert.match(await csv.text(), /^Claim,Task,Description,Date,Hours/)
   const xlsx = await fetch(url(server, '/api/timesheet/export.xlsx?period=month&ref=2026-12'))
   assert.equal(xlsx.status, 200)
   assert.match(xlsx.headers.get('content-type'), /spreadsheetml/)
   const bytes = Buffer.from(await xlsx.arrayBuffer())
   assert.equal(bytes.subarray(0, 2).toString(), 'PK')
   assert.ok(bytes.length > 1000)
-  await shutdown(server)
+  } finally {
+    await shutdown(server)
+  }
 })
 
 test('PUT /settings persists validation errors as JSON 400', async () => {

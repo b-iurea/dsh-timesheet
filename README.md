@@ -26,8 +26,8 @@ The **Timesheet** tab appears in the right sidebar (next to Docflow/Graphify).
   project + task (the last pick is remembered), then tap the duration chips **+30m / +1h / +2h / +4h** (plus a
   custom minutes field). Taps **accumulate** — 30m then 1h shows a live **1h 30m** total (each tap is a
   removable token, so fixing a mis-click is one click) — and **Save** stores one session on the selected date.
-  The legacy start/end clock form is gone; the Duration view shows date + total only (sessions created by the
-  timer keep their real start stamp internally; exports keep the accounting columns).
+  The legacy start/end clock form is gone; the Sessions view shows date + project + task + total (timer sessions keep
+  their real start stamp internally; reports show no clock times — hours are location-agnostic).
 - **Views** — *Projects* (minutes + availability per project), *Tasks* (per selected project, expandable to
   its sessions), *Duration* (the register: project, task, date, start/end, minutes — with edit/delete actions).
 - **Period** — *Day / Week (Mon-first) / Month* with ‹ › navigation, in one merged toolbar with the view switch;
@@ -82,3 +82,12 @@ Excel import, workbench task integration, rates/money, archive, auto-stop, chart
 ## License
 
 MIT
+
+### v0.3 changes
+- **No keyboard shortcuts** (S/Esc removed — they fired while typing in the chat).
+- **Global tasks** — tasks shared by all projects (e.g. riunioni, email); the task picker shows
+  *Project tasks* + *Global tasks* groups; a Sessions-like "Global tasks" entry in the Tasks view.
+- **Duration tab → Sessions**; saving a quick log or starting a timer jumps to it.
+- **Month period fixed** (ref normalized server-side; switching Day↔Month keeps a valid ref).
+- **CSV/XLSX aggregated per day+task**: sessions on the same task the same day merge into one
+  cumulative row (separate tasks stay separate rows); **Hours** column replaces Start/End/Minutes.

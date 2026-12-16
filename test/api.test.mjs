@@ -97,7 +97,7 @@ test('GET /export.csv → BOM, header, Content-Disposition filename', async () =
   const r = await api.handle('GET', '/api/timesheet/export.csv', { projectId: 'p1', period: 'month', ref: '2026-12' }, undefined)
   assert.equal(r.status, 200)
   assert.ok(r.body.startsWith('\uFEFF'))
-  assert.ok(r.body.startsWith('\uFEFFClaim,Task,Description,Date,Start,End,Duration_min\r\nC-1,Setup,docs,2026-12-14,09:00,11:00,120'))
+  assert.ok(r.body.startsWith('\uFEFFClaim,Task,Description,Date,Hours\r\nC-1,Setup,docs,2026-12-14,2'))
   assert.equal(r.headers['content-type'], 'text/csv; charset=utf-8')
   assert.equal(r.headers['content-disposition'], 'attachment; filename="timesheet_Alpha_Site_2026-12.csv"')
 })
@@ -175,4 +175,32 @@ test('store corrupt → 500 STORE_UNREADABLE', async () => {
   const r = await api.handle('GET', '/api/timesheet/state', {}, undefined)
   assert.equal(r.status, 500)
   assert.equal(JSON.parse(r.body).error, 'STORE_UNREADABLE')
+})
+
+test('GET /state exposes globalTasks; POST/PATCH/DELETE /global-tasks', async () => {
+  const { api, store } = fixture()
+  assert.deepEqual(JSON.parse((await api.handle('GET', '/api/timesheet/state', {}, undefined)).body).globalTasks, [])
+  const created = await api.handle('POST', '/api/timesheet/global-tasks', {}, { title: 'Riunioni', description: 'meeting ricorrenti' })
+  assert.equal(created.status, 200)
+  const g = JSON.parse(created.body).task
+  assert.equal(g.global, true)
+  assert.equal(store.globalTasks.length, 1)
+  const upd = await api.handle('PATCH', `/api/timesheet/global-tasks/${g.id}`, {}, { title: 'Riunioni cliente' })
+  assert.equal(JSON.parse(upd.body).task.title, 'Riunioni cliente')
+  // a session on the global task under any project passes the task check
+  const sess = await api.handle('POST', '/api/timesheet/sessions', {}, { projectId: 'p1', taskId: g.id, date: '2026-12-15', durationMin: 30 })
+  assert.equal(sess.status, 200)
+  const del = await api.handle('DELETE', `/api/timesheet/global-tasks/${g.id}`, {}, undefined)
+  assert.equal(del.status, 200)
+  assert.deepEqual(JSON.parse(del.body).deleted, { sessions: 1, minutes: 30 })
+  assert.equal(store.globalTasks.length, 0)
+})
+
+test('GET /sessions month with full-date ref → 200 (normalized)', async () => {
+  const { api } = fixture()
+  const r = await api.handle('GET', '/api/timesheet/sessions', { period: 'month', ref: '2026-12-15' }, undefined)
+  assert.equal(r.status, 200)
+  const body = JSON.parse(r.body)
+  assert.equal(body.range.start, '2026-12-01')
+  assert.equal(body.range.end, '2026-12-31')
 })

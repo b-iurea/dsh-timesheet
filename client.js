@@ -49,12 +49,12 @@
       var TICK_MS = 1000;
       var SCHED_MS = 60000;
       var NOTIF_KEY = 'ts.notif.lastFired';
-      var VERSION = '0.2.0';
+      var VERSION = '0.3.0';
 
       var VIEWS = [
         { id: 'projects', label: 'Projects' },
         { id: 'tasks', label: 'Tasks' },
-        { id: 'duration', label: 'Duration' },
+        { id: 'sessions', label: 'Sessions' },
       ];
       var PERIODS = [
         { id: 'day', label: 'Day' },
@@ -71,7 +71,7 @@
       var COPY = {
         title: 'Timesheet',
         'guide.title': 'Timesheet',
-        'guide.desc': 'Consuntivare l’orario di lavoro: progetti, task e durate con export CSV/XLSX.',
+        'guide.desc': 'Consuntivare l’orario di lavoro: progetti, task (anche globali) e durate, export CSV/XLSX aggregato per giorno e task.',
       };
 
       var CSS = `
@@ -265,6 +265,21 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
       function todayRefLocal() {
         var d = new Date();
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      var MONTH_RE2 = /^(\d{4})-(\d{2})$/;
+      /** Convert the running ref when the user switches Day/Week/Month. */
+      function refForPeriod(newPeriod, curRef) {
+        var t = todayRefLocal();
+        if (newPeriod === 'month') {
+          var mm = MONTH_RE2.exec(curRef);
+          if (mm) return curRef;
+          return t.slice(0, 7);
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(curRef)) return curRef;
+        var m2 = MONTH_RE2.exec(curRef);
+        if (m2) return (m2[1] + '-' + m2[2]) === t.slice(0, 7) ? t : m2[1] + '-' + m2[2] + '-01';
+        return t;
       }
 
       function hhmmOf(iso) {
@@ -466,6 +481,8 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
           // ---- keep a sensible project/task selection (remembered across loads) ----
           var projects = state ? state.projects : [];
           var tasks = state ? state.tasks : [];
+          var globalTasks = state && state.globalTasks ? state.globalTasks : [];
+          var GLOBAL_ID = '__global__';
           useEffect(function () {
             if (!state) return;
             if (projects.length === 0) { if (projectId !== null) setProjectId(null); return; }
@@ -481,41 +498,25 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
           useEffect(function () {
             if (!state) return;
             var scoped = tasks.filter(function (x) { return x.projectId === projectId; });
-            var cur = scoped.find(function (x) { return x.id === taskId; });
+            var all = scoped.concat(globalTasks);
+            var cur = all.find(function (x) { return x.id === taskId; });
             if (cur) return;
             var r = readRecent();
-            if (r && r.taskId && r.projectId === projectId && scoped.some(function (x) { return x.id === r.taskId; })) {
+            if (r && r.taskId && all.some(function (x) { return x.id === r.taskId; })) {
               setTaskId(r.taskId);
             } else if (scoped.length > 0) {
               setTaskId(scoped[0].id);
+            } else if (all.length > 0) {
+              setTaskId(all[0].id);
             }
-          }, [projectId, taskId, state && tasks.length]);
-
-          // ---- keyboard: Esc closes overlays, S starts/stops the timer ----
-          useEffect(function () {
-            function onKey(ev) {
-              var tag = (ev.target && ev.target.tagName) || '';
-              if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-              if (ev.key === 'Escape') {
-                setStopOpen(false); setNewTaskOpen(false); setCsvMenu(false);
-                setConfirmStart(null); setEditing(null); setSettingsOpen(false);
-                return;
-              }
-              if (ev.key === 's' || ev.key === 'S') {
-                if (openSession) stopTimer();
-                else requestStart();
-              }
-            }
-            window.addEventListener('keydown', onKey);
-            return function () { window.removeEventListener('keydown', onKey); };
-          });
+          }, [projectId, taskId, state && tasks.length, state && globalTasks.length]);
 
           // ---- start / stop ----
           function startTimer() {
             if (!projectId || !taskId) { showToast('Pick a project and a task first'); return; }
             setBusy(true);
             apiCall('/sessions/start', { method: 'POST', body: { projectId: projectId, taskId: taskId } })
-              .then(function () { setStopOpen(false); })
+              .then(function () { setStopOpen(false); setView('sessions'); })
               .catch(function (err) {
                 showToast(err.code === 'SESSION_OPEN'
                   ? (err.message + ' — ' + (err.guidance || 'stop the running timer first'))
@@ -600,6 +601,7 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
               .then(function () {
                 showToast('Logged ' + fmtHM(tokenTotal) + ' on ' + qDate, true);
                 setTokens([]); setQNote(''); setQCustom(''); setQErr('');
+                setView('sessions');
               })
               .catch(function (err) { setQErr(err.message || 'save failed'); })
               .then(function () { setBusy(false); load.current(); });
@@ -625,11 +627,11 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             return projects.map(function (p) { return map[p.id]; });
           }
 
-          function tasksAgg() {
-            var scoped = tasks.filter(function (x) { return x.projectId === projectId; });
+          function tasksAgg(isGlobal) {
+            var scoped = isGlobal ? globalTasks : tasks.filter(function (x) { return x.projectId === projectId; });
             var byTask = {};
             closed.forEach(function (s) {
-              if (s.projectId !== projectId) return;
+              if (!isGlobal && s.projectId !== projectId) return;
               var b = byTask[s.taskId] || (byTask[s.taskId] = { minutes: 0, sessions: [] });
               b.minutes += s.durationMin;
               b.sessions.push(s);
@@ -684,7 +686,7 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
               })),
               h('div', { className: 'ts-seg period' }, PERIODS.map(function (p) {
                 return h('button', { key: p.id, type: 'button', className: period === p.id ? 'on' : '',
-                  onClick: function () { setPeriod(p.id); setRef(todayRefLocal()); } }, p.label);
+                  onClick: function () { setPeriod(p.id); setRef(refForPeriod(p.id, ref)); } }, p.label);
               })),
               h('div', { className: 'ts-nav' },
                 h('button', { type: 'button', title: 'Previous', 'aria-label': 'Previous period',
@@ -754,9 +756,14 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
                     h('select', { className: 'ts-select', value: taskId || '', 'aria-label': 'Task',
                       onChange: function (e) { setTaskId(e.target.value); writeRecent(projectId, e.target.value); } },
                       h('option', { value: '' }, 'Task\u2026'),
-                      tasks.filter(function (x) { return x.projectId === projectId; }).map(function (x) {
-                        return h('option', { key: x.id, value: x.id }, x.title);
-                      })),
+                      h('optgroup', { label: 'Project tasks' },
+                        tasks.filter(function (x) { return x.projectId === projectId; }).map(function (x) {
+                          return h('option', { key: x.id, value: x.id }, x.title);
+                        })),
+                      globalTasks.length > 0
+                        ? h('optgroup', { label: 'Global tasks' },
+                            globalTasks.map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))
+                        : null),
                     projectId ? h('button', { className: 'ts-iconbtn', type: 'button', title: 'New task in this project',
                       'aria-label': 'New task', onClick: function () { setNewTaskOpen(!newTaskOpen); } }, ico('plus', 14)) : null,
                     h('div', { className: 'ts-pop', style: { marginLeft: 'auto' } },
@@ -852,13 +859,15 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             if (projects.length === 0) {
               return h('div', { className: 'ts-area' }, h('div', { className: 'ts-empty' }, 'No projects yet.'));
             }
-            var rows = tasksAgg();
+            var isGlobal = projectId === GLOBAL_ID;
+            var rows = tasksAgg(isGlobal);
             return h('div', null,
               h('div', { className: 'ts-toolbar' },
                 h('select', { className: 'ts-select', style: { flex: '1 1 100%', maxWidth: '100%' },
                   value: projectId || '', 'aria-label': 'Project',
                   onChange: function (e) { setProjectId(e.target.value); writeRecent(e.target.value, ''); setExpandedTask(null); } },
-                  projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                  projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }),
+                  h('option', { value: GLOBAL_ID }, 'Global tasks (shared)'))),
               h('div', { className: 'ts-area' },
                 rows.length === 0
                   ? h('div', { className: 'ts-empty' }, 'No tasks for this project — add one (gear menu).')
@@ -922,9 +931,10 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
               .then(function () { setBusy(false); load.current(); });
           }
 
-          function renderDurationView() {
+          function renderSessionsView() {
             var taskMap = {};
             tasks.forEach(function (x) { taskMap[x.id] = x; });
+            globalTasks.forEach(function (x) { taskMap[x.id] = x; });
             var projMap = {};
             projects.forEach(function (p) { projMap[p.id] = p; });
             var rows = closed.map(function (s, i) {
@@ -958,7 +968,12 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
                           projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
                       h('label', { className: 'ts-field' }, 'Task',
                         h('select', { value: editing.taskId, onChange: function (e) { setEditing(Object.assign({}, editing, { taskId: e.target.value })); } },
-                          tasks.filter(function (x) { return x.projectId === editing.projectId; }).map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))),
+                          h('optgroup', { label: 'Project tasks' },
+                            tasks.filter(function (x) { return x.projectId === editing.projectId; }).map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); })),
+                          globalTasks.length > 0
+                            ? h('optgroup', { label: 'Global tasks' },
+                                globalTasks.map(function (x) { return h('option', { key: x.id, value: x.id }, x.title); }))
+                            : null)),
                       h('label', { className: 'ts-field' }, 'Date',
                         h('input', { type: 'date', value: editing.date, onChange: function (e) { setEditing(Object.assign({}, editing, { date: e.target.value })); } })),
                       h('label', { className: 'ts-field' }, 'Minutes',
@@ -1140,10 +1155,13 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
           function createTaskM() {
             if (!ntmForm) return;
             var title = (ntmForm.title || '').trim();
-            if (!ntmForm.projectId) { showToast('Pick a project'); return; }
+            if (!ntmForm.projectId) { showToast('Pick a project (or Global)'); return; }
             if (!title) { showToast('Task title is required'); return; }
             setBusy(true);
-            apiCall('/tasks', { method: 'POST', body: { projectId: ntmForm.projectId, title: title, description: (ntmForm.description || '').trim() } })
+            var req = ntmForm.projectId === GLOBAL_ID
+              ? apiCall('/global-tasks', { method: 'POST', body: { title: title, description: (ntmForm.description || '').trim() } })
+              : apiCall('/tasks', { method: 'POST', body: { projectId: ntmForm.projectId, title: title, description: (ntmForm.description || '').trim() } });
+            req
               .then(function () { showToast('Task created', true); setNtmForm(Object.assign({}, ntmForm, { title: '', description: '' })); })
               .catch(function (err) { showToast(err.message || 'create failed'); })
               .then(function () { setBusy(false); load.current(); });
@@ -1153,7 +1171,7 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             var title = (editTask.title || '').trim();
             if (!title) { showToast('Task title is required'); return; }
             setBusy(true);
-            apiCall('/tasks/' + encodeURIComponent(editTask.id), { method: 'PATCH',
+            apiCall((editTask.global ? '/global-tasks/' : '/tasks/') + encodeURIComponent(editTask.id), { method: 'PATCH',
               body: { title: title, description: (editTask.description || '').trim() } })
               .then(function () { showToast('Task updated', true); setEditTask(null); })
               .catch(function (err) { showToast(err.message || 'update failed'); })
@@ -1163,7 +1181,7 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             var sessionsN = t2.sessionCount;
             if (!window.confirm('Delete task \u201C' + t2.title + '\u201D' + (sessionsN ? ' with ' + sessionsN + ' session(s)?' : '?'))) return;
             setBusy(true);
-            apiCall('/tasks/' + encodeURIComponent(t2.id), { method: 'DELETE' })
+            apiCall((t2.global ? '/global-tasks/' : '/tasks/') + encodeURIComponent(t2.id), { method: 'DELETE' })
               .then(function () { showToast('Task deleted', true); })
               .catch(function (err) { showToast(err.message || 'delete failed'); })
               .then(function () { setBusy(false); load.current(); });
@@ -1172,6 +1190,19 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             var byProj = {};
             tasks.forEach(function (x) { (byProj[x.projectId] = byProj[x.projectId] || []).push(x); });
             return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+              globalTasks.length > 0 ? h('div', null,
+                h('div', { style: { fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', padding: '4px 0' } }, 'Global tasks'),
+                h('table', { className: 'ts-table' },
+                  h('tbody', null, globalTasks.map(function (x) {
+                    return h('tr', { key: x.id },
+                      h('td', null, h('div', { style: { fontWeight: 600 } }, x.title),
+                        x.description ? h('div', { className: 'ts-muted' }, x.description) : null),
+                      h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                        h('button', { className: 'ts-iconbtn', type: 'button', title: 'Edit', 'aria-label': 'Edit task',
+                          onClick: function () { setEditTask({ id: x.id, title: x.title, description: x.description || '', global: true }); setNtmForm(null); } }, ico('pencil', 13)),
+                        h('button', { className: 'ts-iconbtn', type: 'button', title: 'Delete', 'aria-label': 'Delete task',
+                          onClick: function () { deleteTaskConfirm(x); } }, ico('trash', 13))));
+                  })))) : null,
               projects.map(function (p) {
                 var ts = byProj[p.id] || [];
                 return ts.length === 0 ? null : h('div', { key: p.id },
@@ -1203,7 +1234,8 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
                 h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Project',
                   h('select', { value: ntmForm.projectId, onChange: function (e) { setNtmForm(Object.assign({}, ntmForm, { projectId: e.target.value })); } },
                     h('option', { value: '' }, 'Project\u2026'),
-                    projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }))),
+                    projects.map(function (p) { return h('option', { key: p.id, value: p.id }, p.name); }),
+                    h('option', { value: GLOBAL_ID }, 'Global tasks (shared)'))),
                 h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Title',
                   h('input', { value: ntmForm.title, onChange: function (e) { setNtmForm(Object.assign({}, ntmForm, { title: e.target.value })); } })),
                 h('label', { className: 'ts-field', style: { flex: '1 1 100%' } }, 'Description',
@@ -1262,13 +1294,11 @@ display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;anim
             (state && sessionsData)
               ? (view === 'projects' ? renderProjectsView()
                 : view === 'tasks' ? renderTasksView()
-                : renderDurationView())
+                : renderSessionsView())
               : renderSkeleton(),
             settingsOpen ? renderDrawer() : null,
             renderConfirmModal(),
-            h('div', { className: 'ts-vfooter' },
-              h('span', null, 'dsh-timesheet v' + VERSION),
-              h('span', null, h('kbd', null, 'S'), ' start/stop \u00B7 ', h('kbd', null, 'Esc'), ' close')),
+            h('div', { className: 'ts-vfooter' }, h('span', null, 'dsh-timesheet v' + VERSION)),
             toast ? h('div', { className: 'ts-toast' + (toastOk ? ' ok' : '') }, toast) : null);
         }
 

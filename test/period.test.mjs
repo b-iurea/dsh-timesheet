@@ -72,3 +72,12 @@ test('invalid period and refs throw TypeError BAD_REF', () => {
   assert.throws(() => resolveRange('day', 'garbage'), (e) => e.message === 'BAD_REF')
   assert.throws(() => sessionDate('15/12/2026'), (e) => e instanceof TypeError && e.message === 'BAD_REF')
 })
+
+test('month accepts a full YYYY-MM-DD ref (normalized to its month)', () => {
+  const r = resolveRange('month', '2026-12-16')
+  assert.equal(r.start, '2026-12-01')
+  assert.equal(r.end, '2026-12-31')
+  assert.equal(r.label, 'December 2026')
+  assert.equal(r.prevRef, '2026-11')
+  assert.equal(r.nextRef, '2027-01')
+})

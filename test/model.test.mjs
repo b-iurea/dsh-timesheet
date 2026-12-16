@@ -6,6 +6,7 @@ import { defaultStore } from '../lib/store.js'
 import {
   createProject, updateProject, deleteProject,
   createTask, updateTask, deleteTask,
+  createGlobalTask, updateGlobalTask, deleteGlobalTask,
   startSession, stopSession, addManualSession, updateSession, deleteSession,
   updateSettings, listSessions, computeDayTotals,
 } from '../lib/model.js'
@@ -239,4 +240,38 @@ test('computeDayTotals groups minutes per project for a date', () => {
   withSession(s, { id: 'b', projectId: 'p2', taskId: 't2', date: '2026-12-15', start: '2026-12-15T11:00:00+01:00', end: '2026-12-15T11:30:00+01:00', durationMin: 30 })
   withSession(s, { id: 'c', projectId: 'p1', taskId: 't1', date: '2026-12-14', start: '2026-12-14T09:00:00+01:00', end: '2026-12-14T09:30:00+01:00', durationMin: 30 })
   assert.deepEqual(computeDayTotals(s, '2026-12-15').byProject, { p1: { minutes: 90 }, p2: { minutes: 30 } })
+})
+
+// ---- v0.3: global tasks ----
+test('createGlobalTask validates title and stores global flag', () => {
+  const store = seeded()
+  const r = createGlobalTask(store, { title: ' Riunioni ', description: 'meeting' })
+  assert.equal(r.task.title, 'Riunioni')
+  assert.equal(r.task.global, true)
+  assert.equal(store.globalTasks.length, 1)
+  assert.throws(() => createGlobalTask(store, { title: '  ' }), (e) => e.code === 'INVALID_TASK')
+})
+
+test('sessions may reference a global task with any existing project', () => {
+  const store = seeded()
+  const g = createGlobalTask(store, { title: 'Email' }).task
+  const r = addManualSession(store, { projectId: store.projects[0].id, taskId: g.id, date: '2026-12-15', durationMin: 30 })
+  assert.equal(r.session.durationMin, 30)
+  assert.throws(() => addManualSession(store, { projectId: store.projects[0].id, taskId: 'ghost', date: '2026-12-15', durationMin: 30 }),
+    (e) => e.code === 'UNKNOWN_TASK')
+  const st2 = startSession(store, { projectId: store.projects[0].id, taskId: g.id }, new Date('2026-12-15T09:00:00'))
+  assert.equal(st2.session.taskId, g.id)
+})
+
+test('updateGlobalTask + deleteGlobalTask cascade sessions', () => {
+  const store = seeded()
+  const g = createGlobalTask(store, { title: 'Email' }).task
+  addManualSession(store, { projectId: store.projects[0].id, taskId: g.id, date: '2026-12-15', durationMin: 25 })
+  const u = updateGlobalTask(store, g.id, { title: 'Email cliente' })
+  assert.equal(u.task.title, 'Email cliente')
+  assert.throws(() => updateGlobalTask(store, g.id, { zzz: 1 }), (e) => e.code === 'INVALID_TASK')
+  const d = deleteGlobalTask(store, g.id)
+  assert.deepEqual(d.deleted, { sessions: 1, minutes: 25 })
+  assert.equal(store.globalTasks.length, 0)
+  assert.equal(store.sessions.length, 0)
 })
